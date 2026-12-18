@@ -35,8 +35,7 @@ Persistence <- new_class(
   }
 )
 
-#' @param max_diameter character; maximum threshold for rips filtration
-#' (distances and coordinates)
+#' @param max_value numeric; maximum filtration value
 #' @rdname Persistence_classes
 #' @export
 PersistenceDistances <- new_class(
@@ -44,7 +43,7 @@ PersistenceDistances <- new_class(
   parent = Persistence,
   properties = list(
     filtration = filtration_type_distances,
-    max_diameter = max_diameter_type
+    max_value = max_value_type
   )
 )
 
@@ -56,8 +55,7 @@ PersistenceCoordinates <- new_class(
   parent = Persistence,
   properties = list(
     filtration = filtration_type_coordinates,
-    max_radius = max_radius_type,
-    max_diameter = max_diameter_type
+    max_value = max_value_type
   ),
   validator = function(self) {
     if (self@engine == "ripserr" && self@filtration == "alpha") {
@@ -70,7 +68,6 @@ PersistenceCoordinates <- new_class(
   }
 )
 
-#' @param max_scale character; maximum threshold for rips filtration (grids)
 #' @param sublevel boolean; specifies sublevel or superlevel filtration
 #' @rdname Persistence_classes
 #' @export
@@ -79,7 +76,7 @@ PersistenceGrid <- new_class(
   parent = Persistence,
   properties = list(
     filtration = filtration_type_grid,
-    max_scale = max_scale_type,
+    max_value = max_value_type,
     sublevel = sublevel_type
   ),
   validator = function(self) {

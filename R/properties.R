@@ -112,16 +112,9 @@ library_type <- new_property(
   default = NA_character_
 )
 
-max_diameter_type <- new_property(
+max_value_type <- new_property(
   class = class_numeric,
   default = NA_real_
-)
-
-max_radius_type <- new_property(
-  class = class_numeric,
-  getter = function(self) {
-    self@max_diameter / 2
-  }
 )
 
 sublevel_type <- new_property(
@@ -132,9 +125,4 @@ sublevel_type <- new_property(
     }
   },
   default = TRUE
-)
-
-max_scale_type <- new_property(
-  class = class_numeric,
-  default = NA_real_
 )

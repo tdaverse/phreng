@@ -14,7 +14,7 @@ PersistenceDistances(
   library = NA_character_,
   max_dimension = 1,
   filtration = "vietoris_rips",
-  max_diameter = NA_real_
+  max_value = NA_real_
 )
 
 PersistenceCoordinates(
@@ -22,7 +22,7 @@ PersistenceCoordinates(
   library = NA_character_,
   max_dimension = 1,
   filtration = "alpha",
-  max_diameter = NA_real_
+  max_value = NA_real_
 )
 
 PersistenceGrid(
@@ -30,7 +30,7 @@ PersistenceGrid(
   library = NA_character_,
   max_dimension = 1,
   filtration = "cubical",
-  max_scale = NA_real_,
+  max_value = NA_real_,
   sublevel = TRUE
 )
 }
@@ -44,10 +44,7 @@ persistence}
 
 \item{filtration}{character; filtration used in persistence calculation}
 
-\item{max_diameter}{character; maximum threshold for rips filtration
-(distances and coordinates)}
-
-\item{max_scale}{character; maximum threshold for rips filtration (grids)}
+\item{max_value}{numeric; maximum filtration value}
 
 \item{sublevel}{boolean; specifies sublevel or superlevel filtration}
 }

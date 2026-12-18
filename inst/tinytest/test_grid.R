@@ -2,7 +2,7 @@ spec <- PersistenceGrid(
   filtration = "cubical",
   engine = "ripserr",
   max_dimension = 1,
-  max_scale = 2,
+  max_value = 2,
   sublevel = TRUE
 )
 
@@ -12,7 +12,7 @@ expect_inherits(spec, "phreng::Persistence")
 expect_equal(spec@filtration, "cubical")
 expect_equal(spec@engine, "ripserr")
 expect_equal(spec@max_dimension, 1)
-expect_equal(spec@max_scale, 2)
+expect_equal(spec@max_value, 2)
 expect_equal(spec@sublevel, TRUE)
 
 # default argument test
@@ -23,7 +23,7 @@ expect_equal(spec@engine, "TDA")
 expect_true(is.na(spec@library))
 expect_equal(spec@max_dimension, 1)
 expect_equal(spec@filtration, "cubical")
-expect_true(is.na(spec@max_scale))
+expect_true(is.na(spec@max_value))
 expect_equal(spec@sublevel, TRUE)
 
 # sublevel value tests
@@ -33,15 +33,15 @@ expect_equal(spec@sublevel, TRUE)
 spec <- PersistenceGrid(sublevel = FALSE)
 expect_equal(spec@sublevel, FALSE)
 
-# max_scale test
-spec <- PersistenceGrid(max_scale = 10)
+# max_value test
+spec <- PersistenceGrid(max_value = 10)
 
-expect_equal(spec@max_scale, 10)
+expect_equal(spec@max_value, 10)
 
-# max_scale boundary test
-spec <- PersistenceGrid(max_scale = 0)
+# max_value boundary test
+spec <- PersistenceGrid(max_value = 0)
 
-expect_equal(spec@max_scale, 0)
+expect_equal(spec@max_value, 0)
 
 expect_error(
   PersistenceGrid(filtration = c("cubical", "cubical")),
@@ -126,7 +126,7 @@ spec <- PersistenceGrid(
   filtration = "cubical",
   engine = "ripserr",
   max_dimension = 1,
-  max_scale = 300,
+  max_value = 300,
   sublevel = TRUE
 )
 out <- compute_persistence(spec, data)

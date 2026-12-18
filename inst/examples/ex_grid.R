@@ -8,7 +8,7 @@ x <- PersistenceGrid(
   engine = "TDA",
   library = "GUDHI",
   max_dimension = 1,
-  max_scale = 1000,
+  max_value = 1000,
   sublevel = TRUE
 )
 result <- compute_persistence(x, data)
@@ -21,7 +21,7 @@ x <- PersistenceGrid(
   engine = "ripserr",
   library = ,
   max_dimension = 1,
-  max_scale = 1000,
+  max_value = 1000,
   sublevel = TRUE
 )
 result <- compute_persistence(x, data)

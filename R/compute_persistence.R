@@ -35,9 +35,9 @@ method(
     res <- ripserr::vietoris_rips(
       data,
       max_dim = object@max_dimension,
-      threshold = ifelse(is.na(object@max_diameter),
+      threshold = ifelse(is.na(object@max_value),
         max(data),
-        object@max_diameter
+        object@max_value
       )
     )
   } else if (object@engine == "TDA") {
@@ -46,9 +46,9 @@ method(
       library = ifelse(is.na(object@library), "Dionysus", object@library),
       maxdimension = object@max_dimension,
       dist = "arbitrary",
-      maxscale = ifelse(is.na(object@max_diameter),
+      maxscale = ifelse(is.na(object@max_value),
         max(data),
-        object@max_diameter
+        object@max_value
       )
     )
   }
@@ -83,9 +83,9 @@ method(
       res <- ripserr::vietoris_rips(
         data,
         max_dim = object@max_dimension,
-        threshold = ifelse(is.na(object@max_diameter),
+        threshold = ifelse(is.na(object@max_value),
           max(dist(data)),
-          object@max_diameter
+          object@max_value
         )
       )
     } else if (object@engine == "TDA") {
@@ -95,9 +95,9 @@ method(
           dist = "euclidean",
           library = ifelse(is.na(object@library), "GUDHI", object@library),
           maxdimension = object@max_dimension,
-          maxscale = ifelse(is.na(object@max_diameter),
+          maxscale = ifelse(is.na(object@max_value),
             max(dist(data)),
-            object@max_diameter
+            object@max_value
           )
         )
       }
@@ -121,13 +121,13 @@ method(
             maxdimension = object@max_dimension
           )
         }
-        if (! is.na(object@max_diameter)) {
+        if (! is.na(object@max_value)) {
           cli::cli_warn(
             c(
-              "{.arg max_diameter} is not supported for {.val alpha} filtrations.",
+              "{.arg max_value} is not supported for {.val alpha} filtrations.",
               "i" = "The supplied value will be ignored."
             ),
-            class = "phreng_warning_max_diameter_ignored"
+            class = "phreng_warning_max_value_ignored"
           )
         }
       }
@@ -154,17 +154,17 @@ method(
       if (object@sublevel) {
         res <- ripserr::cubical(
           data,
-          threshold = ifelse(is.na(object@max_scale),
+          threshold = ifelse(is.na(object@max_value),
             max(dist(data)),
-            object@max_scale
+            object@max_value
           )
         )
       } else {
         res <- ripserr::cubical(
           -data,
-          threshold = ifelse(is.na(object@max_scale),
+          threshold = ifelse(is.na(object@max_value),
                              max(dist(data)),
-                             object@max_scale
+                             object@max_value
           )
         )
         res <- as.data.frame(res)
@@ -182,6 +182,9 @@ method(
         maxdimension = object@max_dimension
       )
     }
+    # accommodate {phutil} versions that reject missing values
+
+    res <- res[! is.na(res$birth) & ! is.na(res$death), , drop = FALSE]
     res <- as_persistence(res)
     res
   } else {
