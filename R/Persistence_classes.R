@@ -12,31 +12,42 @@
 #'   matrix or array data treated as function values over a lattice.
 #'
 #' @param filtration character; filtration used in persistence calculation
-#' @param engine character; back-end engine used in persistence calculation
+#' @param engine character; back-end engine used in persistence calculation;
+#'   use `NULL` to derive it from `filtration`: `"ripserr"` for VR and cubical
+#'   filtrations, `"TDA"` for alpha and triangulation filtrations
 #' @param library character; c++ library used for TDA engine
-#' @param max_dimension character; maximum homological dimension to compute
+#' @param max_dimension numeric; maximum homological dimension to compute
 #'   persistence
+#' @param max_value numeric; maximum filtration value used in thresheld
+#'   calculations
 #'
 #' @return S7 object storing user specification for calculating persistence
 #' @rdname Persistence_classes
 Persistence <- new_class(
   "Persistence",
   properties = list(
-    engine = engine_type,
-    library = library_type,
-    max_dimension = max_dimension_type
-  ),
-  validator = function(self) {
-    if (self@engine == "ripserr" && ! is.na(self@library)) {
-      cli::format_inline(
-        "{.arg library} is only supported with the {.val TDA} engine; leave it as {.val NA} when using the {.val ripserr} engine."
-      )
-    }
-  }
+    max_dimension = max_dimension_type,
+    max_value = max_value_type
+  )
 )
 
-#' @param max_diameter character; maximum threshold for rips filtration
-#' (distances and coordinates)
+default_engine <- function(filtration) {
+  if (identical(filtration, "vietoris_rips") ||
+    identical(filtration, "cubical")) {
+    "ripserr"
+  } else {
+    "TDA"
+  }
+}
+
+validate_engine_library <- function(self) {
+  if (identical(self@engine, "ripserr") && ! is.na(self@library)) {
+    cli::format_inline(
+      "{.arg library} is only supported with the {.val TDA} engine; leave it as {.val NA} when using the {.val ripserr} engine."
+    )
+  }
+}
+
 #' @rdname Persistence_classes
 #' @export
 PersistenceDistances <- new_class(
@@ -44,8 +55,27 @@ PersistenceDistances <- new_class(
   parent = Persistence,
   properties = list(
     filtration = filtration_type_distances,
-    max_diameter = max_diameter_type
-  )
+    engine = engine_type,
+    library = library_type
+  ),
+  constructor = function(
+    engine = NULL,
+    library = NA_character_,
+    max_dimension = 1,
+    max_value = NA_real_,
+    filtration = "vietoris_rips"
+  ) {
+    if (is.null(engine)) {
+      engine <- default_engine(filtration)
+    }
+    S7::new_object(
+      Persistence(max_dimension = max_dimension, max_value = max_value),
+      filtration = filtration,
+      engine = engine,
+      library = library
+    )
+  },
+  validator = validate_engine_library
 )
 
 # TODO: Introduce a `distance_metric` property that defaults to `"euclidean"`.
@@ -56,21 +86,51 @@ PersistenceCoordinates <- new_class(
   parent = Persistence,
   properties = list(
     filtration = filtration_type_coordinates,
-    max_radius = max_radius_type,
-    max_diameter = max_diameter_type
+    engine = engine_type,
+    library = library_type
   ),
+  constructor = function(
+    engine = NULL,
+    library = NA_character_,
+    max_dimension = 1,
+    max_value = NA_real_,
+    filtration = "alpha"
+  ) {
+    if (is.null(engine)) {
+      engine <- default_engine(filtration)
+    }
+    S7::new_object(
+      Persistence(max_dimension = max_dimension, max_value = max_value),
+      filtration = filtration,
+      engine = engine,
+      library = library
+    )
+  },
   validator = function(self) {
-    if (self@engine == "ripserr" && self@filtration == "alpha") {
-      cli::format_inline("Alpha complexes require the {.val TDA} engine.")
-    } else if (self@filtration == "cubical") {
-      cli::format_inline(
-        "Cubical filtrations require a {.cls PersistenceGrid} object."
+    problems <- character()
+    engine_problem <- validate_engine_library(self)
+    if (! is.null(engine_problem)) {
+      problems <- c(problems, engine_problem)
+    }
+    if (identical(self@filtration, "alpha") &&
+      identical(self@engine, "ripserr")) {
+      problems <- c(
+        problems,
+        cli::format_inline("Alpha complexes require the {.val TDA} engine.")
       )
     }
+    if (identical(self@filtration, "alpha") && ! is.na(self@max_value)) {
+      problems <- c(
+        problems,
+        cli::format_inline(
+          "{.arg max_value} is not supported for {.val alpha} filtrations."
+        )
+      )
+    }
+    problems
   }
 )
 
-#' @param max_scale character; maximum threshold for rips filtration (grids)
 #' @param sublevel boolean; specifies sublevel or superlevel filtration
 #' @rdname Persistence_classes
 #' @export
@@ -79,14 +139,61 @@ PersistenceGrid <- new_class(
   parent = Persistence,
   properties = list(
     filtration = filtration_type_grid,
-    max_scale = max_scale_type,
+    engine = engine_type,
+    library = library_type,
     sublevel = sublevel_type
   ),
+  constructor = function(
+    engine = NULL,
+    library = NA_character_,
+    max_dimension = 1,
+    max_value = NA_real_,
+    filtration = "cubical",
+    sublevel = TRUE
+  ) {
+    if (is.null(engine)) {
+      engine <- default_engine(filtration)
+    }
+    S7::new_object(
+      Persistence(max_dimension = max_dimension, max_value = max_value),
+      filtration = filtration,
+      engine = engine,
+      library = library,
+      sublevel = sublevel
+    )
+  },
   validator = function(self) {
-    if (self@filtration != "cubical") {
-      cli::format_inline(
-        "{.cls PersistenceGrid} objects require a {.val cubical} filtration."
+    problems <- character()
+    engine_problem <- validate_engine_library(self)
+    if (! is.null(engine_problem)) {
+      problems <- c(problems, engine_problem)
+    }
+    if (! self@filtration %in% grid_filtrations) {
+      problems <- c(
+        problems,
+        cli::format_inline(
+          "{.cls PersistenceGrid} objects require one of {.val {grid_filtrations}}."
+        )
       )
     }
+    if (identical(self@filtration, "cubical") &&
+      ! identical(self@engine, "ripserr")) {
+      problems <- c(
+        problems,
+        cli::format_inline(
+          "Cubical filtrations require the {.val ripserr} engine."
+        )
+      )
+    }
+    if (identical(self@filtration, "triangulation") &&
+      ! identical(self@engine, "TDA")) {
+      problems <- c(
+        problems,
+        cli::format_inline(
+          "Triangulation filtrations require the {.val TDA} engine."
+        )
+      )
+    }
+    problems
   }
 )

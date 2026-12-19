@@ -1,5 +1,4 @@
 #' @include aaa.R
-#' @importFrom stringr str_detect
 
 distances_filtrations <- c(
   "vietoris_rips"
@@ -14,12 +13,6 @@ coordinates_filtrations <- c(
 grid_filtrations <- c(
   "cubical",
   "triangulation"
-)
-
-valid_filtrations <- c(
-  distances_filtrations,
-  coordinates_filtrations,
-  grid_filtrations
 )
 
 filtration_type_distances <- new_property(
@@ -85,15 +78,17 @@ max_dimension_type <- new_property(
   default = 1
 )
 
+engine_validator <- function(value) {
+  if (!rlang::is_string(value) || !value %in% c("TDA", "ripserr")) {
+    cli::format_inline(
+      "must be {.val TDA} or {.val ripserr}, not {.val {value}}."
+    )
+  }
+}
+
 engine_type <- new_property(
   class = class_character,
-  validator = function(value) {
-    if (!rlang::is_string(value) || !value %in% c("TDA", "ripserr")) {
-      cli::format_inline(
-        "must be {.val TDA} or {.val ripserr}, not {.val {value}}."
-      )
-    }
-  },
+  validator = engine_validator,
   default = "TDA"
 )
 
@@ -112,16 +107,9 @@ library_type <- new_property(
   default = NA_character_
 )
 
-max_diameter_type <- new_property(
+max_value_type <- new_property(
   class = class_numeric,
   default = NA_real_
-)
-
-max_radius_type <- new_property(
-  class = class_numeric,
-  getter = function(self) {
-    self@max_diameter / 2
-  }
 )
 
 sublevel_type <- new_property(
@@ -132,9 +120,4 @@ sublevel_type <- new_property(
     }
   },
   default = TRUE
-)
-
-max_scale_type <- new_property(
-  class = class_numeric,
-  default = NA_real_
 )

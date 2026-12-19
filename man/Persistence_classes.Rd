@@ -7,47 +7,47 @@
 \alias{PersistenceGrid}
 \title{Classes for persistent homology specifications}
 \usage{
-Persistence(engine = "TDA", library = NA_character_, max_dimension = 1)
+Persistence(max_dimension = 1, max_value = NA_real_)
 
 PersistenceDistances(
-  engine = "TDA",
+  engine = NULL,
   library = NA_character_,
   max_dimension = 1,
-  filtration = "vietoris_rips",
-  max_diameter = NA_real_
+  max_value = NA_real_,
+  filtration = "vietoris_rips"
 )
 
 PersistenceCoordinates(
-  engine = "TDA",
+  engine = NULL,
   library = NA_character_,
   max_dimension = 1,
-  filtration = "alpha",
-  max_diameter = NA_real_
+  max_value = NA_real_,
+  filtration = "alpha"
 )
 
 PersistenceGrid(
-  engine = "TDA",
+  engine = NULL,
   library = NA_character_,
   max_dimension = 1,
+  max_value = NA_real_,
   filtration = "cubical",
-  max_scale = NA_real_,
   sublevel = TRUE
 )
 }
 \arguments{
-\item{engine}{character; back-end engine used in persistence calculation}
+\item{max_dimension}{numeric; maximum homological dimension to compute
+persistence}
+
+\item{max_value}{numeric; maximum filtration value used in thresheld
+calculations}
+
+\item{engine}{character; back-end engine used in persistence calculation;
+use \code{NULL} to derive it from \code{filtration}: \code{"ripserr"} for VR and cubical
+filtrations, \code{"TDA"} for alpha and triangulation filtrations}
 
 \item{library}{character; c++ library used for TDA engine}
 
-\item{max_dimension}{character; maximum homological dimension to compute
-persistence}
-
 \item{filtration}{character; filtration used in persistence calculation}
-
-\item{max_diameter}{character; maximum threshold for rips filtration
-(distances and coordinates)}
-
-\item{max_scale}{character; maximum threshold for rips filtration (grids)}
 
 \item{sublevel}{boolean; specifies sublevel or superlevel filtration}
 }

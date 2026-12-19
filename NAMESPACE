@@ -22,4 +22,3 @@ importFrom(S7,
   new_property
 )
 importFrom(phutil,as_persistence)
-importFrom(stringr,str_detect)
