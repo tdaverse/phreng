@@ -1,5 +1,26 @@
 #' @include aaa.R
 
+# parent class properties
+
+max_dimension_type <- new_property(
+  class = class_numeric,
+  validator = function(value) {
+    if (!(rlang::is_scalar_integer(value) ||
+          rlang::is_scalar_double(value)) ||
+        ! is.finite(value) || value < 0 || value %% 1 != 0) {
+      cli::format_inline("must be a non-negative integer, not {.val {value}}.")
+    }
+  },
+  default = 1
+)
+
+max_value_type <- new_property(
+  class = class_numeric,
+  default = NA_real_
+)
+
+# specification categories & filtration properties
+
 distances_filtrations <- c(
   "vietoris_rips"
 )
@@ -66,17 +87,7 @@ filtration_type_grid <- new_property(
   default = "cubical"
 )
 
-max_dimension_type <- new_property(
-  class = class_numeric,
-  validator = function(value) {
-    if (!(rlang::is_scalar_integer(value) ||
-      rlang::is_scalar_double(value)) ||
-      ! is.finite(value) || value < 0 || value %% 1 != 0) {
-      cli::format_inline("must be a non-negative integer, not {.val {value}}.")
-    }
-  },
-  default = 1
-)
+# engine & other implementation properties
 
 engine_validator <- function(value) {
   if (!rlang::is_string(value) || !value %in% c("TDA", "ripserr")) {
@@ -107,10 +118,7 @@ library_type <- new_property(
   default = NA_character_
 )
 
-max_value_type <- new_property(
-  class = class_numeric,
-  default = NA_real_
-)
+# additional parameter properties
 
 sublevel_type <- new_property(
   class = class_logical,

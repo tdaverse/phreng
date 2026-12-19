@@ -2,25 +2,52 @@
 % Please edit documentation in R/compute_persistence.R
 \name{compute_persistence}
 \alias{compute_persistence}
-\title{Compute Persistent Homology}
+\title{Compute Persistent Homology by Dispatch}
 \usage{
 compute_persistence(object, data, ...)
 }
 \arguments{
-\item{object}{user specification of class \link{PersistenceDistances},
-\link{PersistenceCoordinates}, or \link{PersistenceGrid}}
+\item{object}{Specification of class \code{\link{PersistenceDistances}},
+\code{\link{PersistenceCoordinates}}, or \code{\link{PersistenceGrid}}.}
 
-\item{data}{object on which to compute persistent homology, must be of a
-class compatible with object}
+\item{data}{Data set (object) on which to compute persistent homology; must
+be of a class compatible with the specification.}
 
 \item{...}{reserved for future engine-specific arguments; currently must be
-empty}
+empty.}
 }
 \value{
-class \code{persistence} object
+A \code{\link[phutil:persistence]{persistence}} object.
 }
 \description{
-This function is an S7 generic which dispatches based on the
-user specification and the class of the data. The function standardizes
-output by converting it to a \code{persistence} object.
+An \link[S7:S7_generics]{S7 generic} to dispatch a persistent
+homology engine based on persistence specification and data type.
+}
+\details{
+\code{compute_persistence()} is an S7 generic that uses double dispatch
+on a \code{\link{Persistence}} specification \code{object} and a compatible data set
+\code{data} to deploy an engine to compute \code{object}-specified persistent
+homology of \code{data}.
+
+\code{compute_persistence()} relies on a collection of registered couplings of
+the following variables:
+\describe{
+\item{category}{
+the type of mathematical object;
+each has its own \code{Persistence} specification subclass
+}
+\item{class}{the S3 or S7 class of the data set, e.g. \code{"dist"}}
+\item{filtration}{
+the graded topological structure built on the data set,
+whose persistent homology is to be computed
+}
+\item{engine}{
+the R package or function that will compute persistent homology,
+e.g. \code{"TDA"}
+}
+}
+Double dispatch on the specification category and data class hard-gate
+inputs to compatible pairings. An internal helper then seeks a coupling
+with the specified filtration and engine, falling back to alternatives
+when possible and permitted.
 }

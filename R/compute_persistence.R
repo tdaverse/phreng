@@ -2,26 +2,61 @@
 #' @include Persistence_classes.R
 #' @include register-couplings.R
 
-#' @title Compute Persistent Homology
+#' @title Compute Persistent Homology by Dispatch
 #'
-#' @description This function is an S7 generic which dispatches based on the
-#'   user specification and the class of the data. The function standardizes
-#'   output by converting it to a `persistence` object.
+#' @description An [S7 generic][S7::S7_generics] to dispatch a persistent
+#'   homology engine based on persistence specification and data type.
 #'
-#' @param object user specification of class [PersistenceDistances],
-#'   [PersistenceCoordinates], or [PersistenceGrid]
-#' @param data object on which to compute persistent homology, must be of a
-#'   class compatible with object
+#' @param object Specification of class [`PersistenceDistances`],
+#'   [`PersistenceCoordinates`], or [`PersistenceGrid`].
+#' @param data Data set (object) on which to compute persistent homology; must
+#'   be of a class compatible with the specification.
 #' @param ... reserved for future engine-specific arguments; currently must be
-#'   empty
+#'   empty.
 #'
-#' @return class `persistence` object
+#' @details `compute_persistence()` is an S7 generic that uses double dispatch
+#'   on a [`Persistence`] specification `object` and a compatible data set
+#'   `data` to deploy an engine to compute `object`-specified persistent
+#'   homology of `data`.
+#'
+#'   `compute_persistence()` relies on a collection of registered couplings of
+#'   the following variables:
+#'   \describe{
+#'     \item{category}{
+#'       the type of mathematical object;
+#'       each has its own `Persistence` specification subclass
+#'     }
+#'     \item{class}{the S3 or S7 class of the data set, e.g. `"dist"`}
+#'     \item{filtration}{
+#'       the graded topological structure built on the data set,
+#'       whose persistent homology is to be computed
+#'     }
+#'     \item{engine}{
+#'       the R package or function that will compute persistent homology,
+#'       e.g. `"TDA"`
+#'     }
+#'   }
+#'   Double dispatch on the specification category and data class hard-gate
+#'   inputs to compatible pairings. An internal helper then seeks a coupling
+#'   with the specified filtration and engine, falling back to alternatives
+#'   when possible and permitted.
+#'
+#' @return A [`persistence`][phutil::persistence] object.
+#'
 #' @export
 compute_persistence <- new_generic("compute_persistence", c("object", "data"))
 
-# REVIEW: Can we set up conditionals to use an alternative package if the
-# requested package is not installed? (Should we do this?)
-dispatch_coupling <- function(object, data, data_class, ..., call = rlang::caller_env()) {
+# REVIEW: Add an argument e.g. `fallback = "engine"`.
+# When filtration or engine is NOT manually passed, ignore this argument.
+# Otherwise, use this argument to decide whether to fall back to alternatives.
+# When falling back, print one warning per execution (not call).
+dispatch_coupling <- function(
+    object,
+    data,
+    data_class,
+    ...,
+    call = rlang::caller_env()
+) {
   rlang::check_dots_empty(call = call)
   coupling <- lookup_coupling(
     S7::S7_class(object),
@@ -64,7 +99,8 @@ method(
   cli::cli_abort(
     c(
       "Data must be a {.cls dist} object for {.fn PersistenceDistances}.",
-      "i" = "Use {.fn PersistenceCoordinates} for coordinate matrices, or coerce distance matrices with {.fn as.dist}."
+      "i" = "Use {.fn PersistenceCoordinates} for coordinate matrices,
+             or coerce distance matrices with {.fn as.dist}."
     ),
     class = "phreng_error_bad_data"
   )

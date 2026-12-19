@@ -1,27 +1,56 @@
 #' @include aaa.R
 #' @include properties.R
 
-#' @title Classes for persistent homology specifications
+#' @title Specify Persistent Homology for Dispatch
 #'
-#' @description These classes define the parameters needed for persistence
-#'   calculations and allow for reuse of specifications for different data
-#'   sets. The parent class, `Persistence`, stores core attributes that are
-#'   common among all persistence calculations. The distances subclass is used
-#'   to handle pairwise distance data, the coordinates subclass is used to
-#'   handle coordinate matrices, and the grid subclass is used to handle
-#'   matrix or array data treated as function values over a lattice.
+#' @description [S7 classes][S7::S7_classes] to specify filtrations, parameters,
+#'   and engines to compute persistent homology on categories of mathematical
+#'   objects.
 #'
-#' @param filtration character; filtration used in persistence calculation
-#' @param engine character; back-end engine used in persistence calculation;
-#'   use `NULL` to derive it from `filtration`: `"ripserr"` for VR and cubical
-#'   filtrations, `"TDA"` for alpha and triangulation filtrations
-#' @param library character; c++ library used for TDA engine
-#' @param max_dimension numeric; maximum homological dimension to compute
-#'   persistence
-#' @param max_value numeric; maximum filtration value used in thresheld
-#'   calculations
+#' @details `Persistence` is a parent S7 class with 2 properties: the maximum
+#'   dimension and the maximum value, which bound filtrations and reduce
+#'   run-time. The `Persistence*` subclasses provide the additional parameters
+#'   needed to specify persistent homology calculations. These specifications
+#'   serve to flag incompatibilities before deployment and can be reused on
+#'   multiple data sets.
 #'
-#' @return S7 object storing user specification for calculating persistence
+#'   Each subclass specifies a calculation for a certain category of data:
+#'   \describe{
+#'     \item{distances}{
+#'       pairwise distances between a collection of objects,
+#'       as encoded in [`dist`][stats::dist] objects.
+#'     }
+#'     \item{coordinates}{
+#'       coordinates of a point cloud in a vector space,
+#'       as encoded in [`matrix`][base::matrix] objects.
+#'     }
+#'     \item{grid}{
+#'       values of a function over a regular lattice,
+#'       as encoded in [`array`][base::array] objects.
+#'     }
+#'   }
+#'   Each category admits only certain filtrations and parameters, and each
+#'   implementation of a given filtration accepts only certain input data
+#'   structures and classes. These category–class–filtration–engine couplings
+#'   are handled at compute time by [compute_persistence()].
+#'
+#' @param max_dimension Numeric; the maximum dimension at which to compute
+#'   persistent features.
+#' @param max_value Numeric; the value at which to bound the filtration whose
+#'   persistent homology is computed.
+#' @param filtration Character; the graded topological structure built on a data
+#'   set, whose persistent homology to compute.
+#' @param engine Character; the back-end function or package used to compute
+#'   persistent homology. Pass `NULL` to derive it from `filtration`:
+#'   `"ripserr"` for Vietoris–Rips and cubical filtrations, `"TDA"` for alpha
+#'   and triangulation filtrations.
+#' @param sublevel Logical; whether to compute persistent homology of a sublevel
+#'   (default) or superlevel filtration.
+#' @param library Character; C++ library used by the [TDA][TDA::TDA-package]
+#'   engine.
+#'
+#' @return A `Persistence` object.
+#'
 #' @rdname Persistence_classes
 Persistence <- new_class(
   "Persistence",
@@ -131,7 +160,6 @@ PersistenceCoordinates <- new_class(
   }
 )
 
-#' @param sublevel boolean; specifies sublevel or superlevel filtration
 #' @rdname Persistence_classes
 #' @export
 PersistenceGrid <- new_class(
