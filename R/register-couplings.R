@@ -3,6 +3,10 @@
 #' @include Persistence_classes.R
 #' @include package_check.R
 
+if_na_then <- function(x, y) {
+  if (is.na(x)) y else x
+}
+
 class_dist <- new_S3_class("dist")
 
 .ph_couplings <- new.env(parent = emptyenv())
@@ -34,9 +38,9 @@ register_coupling <- function(
   data_class,
   filtration,
   engine,
+  validate = NULL,
   recommended,
-  make_call,
-  validate = NULL
+  make_call
 ) {
   spec_class <- S7::as_class(spec_class)
   data_class <- S7::as_class(data_class)
@@ -47,14 +51,14 @@ register_coupling <- function(
   if (! rlang::is_string(engine)) {
     cli::cli_abort("{.arg engine} must be a string.")
   }
+  if (! is.null(validate) && ! is.function(validate)) {
+    cli::cli_abort("{.arg validate} must be a function or NULL.")
+  }
   if (! rlang::is_bool(recommended)) {
     cli::cli_abort("{.arg recommended} must be TRUE or FALSE.")
   }
   if (! is.function(make_call)) {
     cli::cli_abort("{.arg make_call} must be a function.")
-  }
-  if (! is.null(validate) && ! is.function(validate)) {
-    cli::cli_abort("{.arg validate} must be a function or NULL.")
   }
   key <- coupling_key(category, data_class, filtration, engine)
   if (exists(key, envir = .ph_couplings, inherits = FALSE)) {
@@ -69,9 +73,9 @@ register_coupling <- function(
     category = category,
     filtration = filtration,
     engine = engine,
+    validate = validate,
     recommended = recommended,
-    make_call = make_call,
-    validate = validate
+    make_call = make_call
   )
   assign(key, coupling, envir = .ph_couplings)
   invisible(coupling)
@@ -95,7 +99,8 @@ lookup_coupling <- function(
   if (! exists(key, envir = .ph_couplings, inherits = FALSE)) {
     cli::cli_abort(
       c(
-        "No registered coupling for {.val {S7::S7_class_desc(spec_class)}} and {.val {S7::S7_class_desc(data_class)}}.",
+        "No registered coupling for {.val {S7::S7_class_desc(spec_class)}}",
+        " and {.val {S7::S7_class_desc(data_class)}}.",
         "x" = "Filtration: {.val {filtration}}.",
         "x" = "Engine: {.val {engine}}."
       ),
@@ -132,7 +137,7 @@ register_coupling(
   engine = "ripserr",
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
-    threshold <- if (is.na(object@max_value)) max(data) else object@max_value
+    threshold <- if_na_then(object@max_value, max(data))
     rlang::call2(
       quote(ripserr::vietoris_rips),
       data_expr,
@@ -149,8 +154,8 @@ register_coupling(
   engine = "TDA",
   recommended = FALSE,
   make_call = function(object, data, data_expr = quote(data)) {
-    library <- if (is.na(object@library)) "Dionysus" else object@library
-    maxscale <- if (is.na(object@max_value)) max(data) else object@max_value
+    library <- if_na_then(object@library, "Dionysus")
+    maxscale <- if_na_then(object@max_value, max(data))
     rlang::call2(
       quote(TDA::ripsDiag),
       data_expr,
@@ -165,12 +170,12 @@ register_coupling(
 register_coupling(
   spec_class = PersistenceCoordinates,
   data_class = S7::class_double,
-  validate = validate_coordinates_data,
   filtration = "vietoris_rips",
   engine = "ripserr",
+  validate = validate_coordinates_data,
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
-    threshold <- if (is.na(object@max_value)) max(dist(data)) else object@max_value
+    threshold <- if_na_then(object@max_value, max(dist(data)))
     rlang::call2(
       quote(ripserr::vietoris_rips),
       data_expr,
@@ -183,13 +188,13 @@ register_coupling(
 register_coupling(
   spec_class = PersistenceCoordinates,
   data_class = S7::class_double,
-  validate = validate_coordinates_data,
   filtration = "vietoris_rips",
   engine = "TDA",
+  validate = validate_coordinates_data,
   recommended = FALSE,
   make_call = function(object, data, data_expr = quote(data)) {
-    library <- if (is.na(object@library)) "GUDHI" else object@library
-    maxscale <- if (is.na(object@max_value)) max(dist(data)) else object@max_value
+    library <- if_na_then(object@library, "GUDHI")
+    maxscale <- if_na_then(object@max_value, max(dist(data)))
     rlang::call2(
       quote(TDA::ripsDiag),
       data_expr,
@@ -206,15 +211,15 @@ register_coupling(
   data_class = S7::class_double,
   filtration = "alpha",
   engine = "TDA",
-  recommended = TRUE,
   validate = validate_coordinates_data,
+  recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
     fn <- if (NCOL(data) == 3L) {
       quote(TDA::alphaShapeDiag)
     } else {
       quote(TDA::alphaComplexDiag)
     }
-    library <- if (is.na(object@library)) "GUDHI" else object@library
+    library <- if_na_then(object@library, "GUDHI")
     rlang::call2(
       fn,
       data_expr,
@@ -229,10 +234,10 @@ register_coupling(
   data_class = S7::class_double,
   filtration = "cubical",
   engine = "ripserr",
-  recommended = TRUE,
   validate = validate_grid_data,
+  recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
-    threshold <- if (is.na(object@max_value)) max(dist(data)) else object@max_value
+    threshold <- if_na_then(object@max_value, max(dist(data)))
     sublevel <- object@sublevel
     rlang::call2(
       quote(ripserr::cubical),
@@ -248,10 +253,10 @@ register_coupling(
   data_class = S7::class_double,
   filtration = "triangulation",
   engine = "TDA",
-  recommended = TRUE,
   validate = validate_grid_data,
+  recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
-    library <- if (is.na(object@library)) "GUDHI" else object@library
+    library <- if_na_then(object@library, "GUDHI")
     rlang::call2(
       quote(TDA::gridDiag),
       FUNvalues = data_expr,
