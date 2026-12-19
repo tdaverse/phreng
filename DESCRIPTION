@@ -22,7 +22,7 @@ Imports:
     phutil
 Suggests:
     TDA,
-    ripserr (>= 2.0.0),
+    ripserr (>= 1.0.0),
     knitr,
     rmarkdown,
     tinytest
