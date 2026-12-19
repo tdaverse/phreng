@@ -2,7 +2,7 @@ spec <- PersistenceDistances(
   filtration = "vietoris_rips",
   engine = "ripserr",
   max_dimension = 1,
-  max_diameter = 2
+  max_value = 2
 )
 
 # constructor test
@@ -11,27 +11,27 @@ expect_inherits(spec, "phreng::Persistence")
 expect_equal(spec@filtration, "vietoris_rips")
 expect_equal(spec@engine, "ripserr")
 expect_equal(spec@max_dimension, 1)
-expect_equal(spec@max_diameter, 2)
+expect_equal(spec@max_value, 2)
 
 # default argument test
 spec <- PersistenceDistances()
 
 expect_inherits(spec, "phreng::PersistenceDistances")
-expect_equal(spec@engine, "TDA")
+expect_equal(spec@engine, "ripserr")
 expect_true(is.na(spec@library))
 expect_equal(spec@max_dimension, 1)
 expect_equal(spec@filtration, "vietoris_rips")
-expect_true(is.na(spec@max_diameter))
+expect_true(is.na(spec@max_value))
 
-# max_diameter test
-spec <- PersistenceDistances(max_diameter = 10)
+# max_value test
+spec <- PersistenceDistances(max_value = 10)
 
-expect_equal(spec@max_diameter, 10)
+expect_equal(spec@max_value, 10)
 
-# max_diameter boundary test
-spec <- PersistenceDistances(max_diameter = 0)
+# max_value boundary test
+spec <- PersistenceDistances(max_value = 0)
 
-expect_equal(spec@max_diameter, 0)
+expect_equal(spec@max_value, 0)
 
 # max_dimension boundary test
 spec <- PersistenceDistances(max_dimension = 0)
@@ -74,13 +74,13 @@ expect_error(
 )
 
 # library value tests
-spec <- PersistenceDistances(library = "GUDHI")
+spec <- PersistenceDistances(engine = "TDA", library = "GUDHI")
 expect_equal(spec@library, "GUDHI")
 
-spec <- PersistenceDistances(library = "PHAT")
+spec <- PersistenceDistances(engine = "TDA", library = "PHAT")
 expect_equal(spec@library, "PHAT")
 
-spec <- PersistenceDistances(library = "Dionysus")
+spec <- PersistenceDistances(engine = "TDA", library = "Dionysus")
 expect_equal(spec@library, "Dionysus")
 
 # validator tests
@@ -121,7 +121,7 @@ spec <- PersistenceDistances(
   filtration = "vietoris_rips",
   engine = "ripserr",
   max_dimension = 1,
-  max_diameter = 2
+  max_value = 2
 )
 expect_error(
   compute_persistence(spec, as.matrix(eurodist)),
@@ -143,7 +143,7 @@ spec <- PersistenceDistances(
   filtration = "vietoris_rips",
   engine = "ripserr",
   max_dimension = 1,
-  max_diameter = 2000
+  max_value = 2000
 )
 out <- compute_persistence(spec, data)
 expect_inherits(out, "persistence")
@@ -155,7 +155,7 @@ if (requireNamespace("TDA", quietly = TRUE)) {
     engine = "TDA",
     library = "Dionysus",
     max_dimension = 1,
-    max_diameter = 2000
+    max_value = 2000
   )
   out <- compute_persistence(spec, data)
   expect_inherits(out, "persistence")

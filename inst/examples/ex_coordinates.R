@@ -8,7 +8,7 @@ x <- PersistenceCoordinates(
   engine = "TDA",
   library = "GUDHI",
   max_dimension = 1,
-  max_diameter = 1000
+  max_value = 1000
 )
 result <- compute_persistence(x, data)
 as.data.frame(result)
@@ -19,7 +19,7 @@ x <- PersistenceCoordinates(
   filtration = "vietoris_rips",
   engine = "ripserr",
   max_dimension = 1,
-  max_diameter = 1000
+  max_value = 1000
 )
 result <- compute_persistence(x, data)
 as.data.frame(result)

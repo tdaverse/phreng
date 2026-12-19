@@ -2,7 +2,7 @@ spec <- PersistenceCoordinates(
   filtration = "vietoris_rips",
   engine = "ripserr",
   max_dimension = 1,
-  max_diameter = 2
+  max_value = 2
 )
 
 # constructor test
@@ -11,8 +11,7 @@ expect_inherits(spec, "phreng::Persistence")
 expect_equal(spec@filtration, "vietoris_rips")
 expect_equal(spec@engine, "ripserr")
 expect_equal(spec@max_dimension, 1)
-expect_equal(spec@max_diameter, 2)
-expect_equal(spec@max_radius, 1)
+expect_equal(spec@max_value, 2)
 
 
 # default argument test
@@ -23,20 +22,17 @@ expect_equal(spec@engine, "TDA")
 expect_true(is.na(spec@library))
 expect_equal(spec@max_dimension, 1)
 expect_equal(spec@filtration, "alpha")
-expect_true(is.na(spec@max_radius))
-expect_true(is.na(spec@max_diameter))
+expect_true(is.na(spec@max_value))
 
-# max_diameter and max_radius test
-spec <- PersistenceCoordinates(max_diameter = 10)
+# max_value test
+spec <- PersistenceCoordinates(filtration = "vietoris_rips", max_value = 10)
 
-expect_equal(spec@max_diameter, 10)
-expect_equal(spec@max_radius, 5)
+expect_equal(spec@max_value, 10)
 
-# max_diameter boundary test
-spec <- PersistenceCoordinates(max_diameter = 0)
+# max_value boundary test
+spec <- PersistenceCoordinates(filtration = "vietoris_rips", max_value = 0)
 
-expect_equal(spec@max_diameter, 0)
-expect_equal(spec@max_radius, 0)
+expect_equal(spec@max_value, 0)
 
 # max_dimension boundary test
 spec <- PersistenceCoordinates(max_dimension = 0)
@@ -143,7 +139,7 @@ spec <- PersistenceCoordinates(
   filtration = "vietoris_rips",
   engine = "ripserr",
   max_dimension = 1,
-  max_diameter = 3
+  max_value = 3
 )
 out <- compute_persistence(spec, data)
 expect_inherits(out, "persistence")

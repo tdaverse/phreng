@@ -8,7 +8,7 @@ x <- PersistenceDistances(
   library = "GUDHI",
   filtration = "vietoris_rips",
   max_dimension = 1,
-  max_diameter = 1000
+  max_value = 1000
 )
 result <- compute_persistence(x, data)
 as.data.frame(result)
@@ -20,7 +20,7 @@ x <- PersistenceDistances(
   engine = "ripserr",
   filtration = "vietoris_rips",
   max_dimension = 1,
-  max_diameter = 1000
+  max_value = 1000
 )
 result <- compute_persistence(x, data)
 as.data.frame(result)
