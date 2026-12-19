@@ -1,5 +1,25 @@
 #' @include aaa.R
-#' @importFrom stringr str_detect
+
+# parent class properties
+
+max_dimension_type <- new_property(
+  class = class_numeric,
+  validator = function(value) {
+    if (!(rlang::is_scalar_integer(value) ||
+          rlang::is_scalar_double(value)) ||
+        ! is.finite(value) || value < 0 || value %% 1 != 0) {
+      cli::format_inline("must be a non-negative integer, not {.val {value}}.")
+    }
+  },
+  default = 1
+)
+
+max_value_type <- new_property(
+  class = class_numeric,
+  default = NA_real_
+)
+
+# specification categories & filtration properties
 
 distances_filtrations <- c(
   "vietoris_rips"
@@ -14,12 +34,6 @@ coordinates_filtrations <- c(
 grid_filtrations <- c(
   "cubical",
   "triangulation"
-)
-
-valid_filtrations <- c(
-  distances_filtrations,
-  coordinates_filtrations,
-  grid_filtrations
 )
 
 filtration_type_distances <- new_property(
@@ -73,27 +87,19 @@ filtration_type_grid <- new_property(
   default = "cubical"
 )
 
-max_dimension_type <- new_property(
-  class = class_numeric,
-  validator = function(value) {
-    if (!(rlang::is_scalar_integer(value) ||
-      rlang::is_scalar_double(value)) ||
-      ! is.finite(value) || value < 0 || value %% 1 != 0) {
-      cli::format_inline("must be a non-negative integer, not {.val {value}}.")
-    }
-  },
-  default = 1
-)
+# engine & other implementation properties
+
+engine_validator <- function(value) {
+  if (!rlang::is_string(value) || !value %in% c("TDA", "ripserr")) {
+    cli::format_inline(
+      "must be {.val TDA} or {.val ripserr}, not {.val {value}}."
+    )
+  }
+}
 
 engine_type <- new_property(
   class = class_character,
-  validator = function(value) {
-    if (!rlang::is_string(value) || !value %in% c("TDA", "ripserr")) {
-      cli::format_inline(
-        "must be {.val TDA} or {.val ripserr}, not {.val {value}}."
-      )
-    }
-  },
+  validator = engine_validator,
   default = "TDA"
 )
 
@@ -112,17 +118,7 @@ library_type <- new_property(
   default = NA_character_
 )
 
-max_diameter_type <- new_property(
-  class = class_numeric,
-  default = NA_real_
-)
-
-max_radius_type <- new_property(
-  class = class_numeric,
-  getter = function(self) {
-    self@max_diameter / 2
-  }
-)
+# additional parameter properties
 
 sublevel_type <- new_property(
   class = class_logical,
@@ -132,9 +128,4 @@ sublevel_type <- new_property(
     }
   },
   default = TRUE
-)
-
-max_scale_type <- new_property(
-  class = class_numeric,
-  default = NA_real_
 )
