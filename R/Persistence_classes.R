@@ -42,6 +42,8 @@
 #'   set, whose persistent homology to compute.
 #' @param engine Character; the back-end function or package used to compute
 #'   persistent homology. Pass `NULL` to derive the default from `filtration`.
+#' @param distance_metric Character; (quasipseudo)metric used to compute
+#'   pairwise distances from coordinate matrices. Passed to [stats::dist()].
 #' @param sublevel Logical; whether to compute persistent homology of a sublevel
 #'   (default) or superlevel filtration.
 #' @param library Character; C++ library used by the [TDA][TDA::TDA-package]
@@ -62,9 +64,10 @@ Persistence <- new_class(
 
 validate_engine_library <- function(self) {
   if (identical(self@engine, "ripserr") && ! is.na(self@library)) {
-    cli::format_inline(
-      "{.arg library} is only supported with the {.val TDA} engine; leave it as {.val NA} when using the {.val ripserr} engine."
-    )
+    cli::format_inline(paste0(
+      "{.arg library} is only supported with the {.val TDA} engine;",
+      " leave it as {.val NA} when using the {.val ripserr} engine."
+    ))
   }
 }
 
@@ -98,7 +101,6 @@ PersistenceDistances <- new_class(
   validator = validate_engine_library
 )
 
-# TODO: Introduce a `distance_metric` property that defaults to `"euclidean"`.
 #' @rdname Persistence_classes
 #' @export
 PersistenceCoordinates <- new_class(
@@ -107,6 +109,7 @@ PersistenceCoordinates <- new_class(
   properties = list(
     filtration = filtration_type_coordinates,
     engine = engine_type,
+    distance_metric = distance_metric_type,
     library = library_type
   ),
   constructor = function(
@@ -114,7 +117,8 @@ PersistenceCoordinates <- new_class(
     library = NA_character_,
     max_dimension = 1,
     max_value = NA_real_,
-    filtration = "alpha"
+    filtration = "alpha",
+    distance_metric = "euclidean"
   ) {
     if (is.null(engine)) {
       engine <- default_engine(filtration, filtration_type_coordinates)
@@ -145,6 +149,18 @@ PersistenceCoordinates <- new_class(
         cli::format_inline(
           "{.arg max_value} is not supported for {.val alpha} filtrations."
         )
+      )
+    }
+    if (
+      identical(self@filtration, "alpha") &&
+      self@distance_metric != "euclidean"
+    ) {
+      problems <- c(
+        problems,
+        cli::format_inline(paste0(
+          "{.arg distance_metric} must be {.val euclidean}",
+          " for {.val alpha} filtrations."
+        ))
       )
     }
     problems
@@ -190,9 +206,10 @@ PersistenceGrid <- new_class(
     if (! self@filtration %in% grid_filtrations) {
       problems <- c(
         problems,
-        cli::format_inline(
-          "{.cls PersistenceGrid} objects require one of {.val {grid_filtrations}}."
-        )
+        cli::format_inline(paste0(
+          "{.cls PersistenceGrid} objects",
+          " require one of {.val {grid_filtrations}}."
+        ))
       )
     }
     if (identical(self@filtration, "cubical") &&

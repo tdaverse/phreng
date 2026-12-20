@@ -108,6 +108,29 @@ engine_type <- new_property(
   default = "TDA"
 )
 
+# TODO: Support minkowski metrics for arbitrary powers.
+# TODO: Support {proxy} metrics.
+distance_metrics <- c(
+  "euclidean",
+  "maximum",
+  "manhattan",
+  "canberra",
+  "binary",
+  "minkowski"
+)
+
+distance_metric_type <- new_property(
+  class = class_character,
+  validator = function(value) {
+    if (length(value) != 1L || ! (value %in% distance_metrics)) {
+      cli::format_inline(
+        "must be one of {.val {distance_metrics}}, not {.val {value}}."
+      )
+    }
+  },
+  default = "euclidean"
+)
+
 library_type <- new_property(
   class = class_character,
   validator = function(value) {
@@ -115,9 +138,10 @@ library_type <- new_property(
     valid_library <- rlang::is_string(value) &&
       value %in% c("GUDHI", "PHAT", "Dionysus")
     if (! valid_na && ! valid_library) {
-      cli::format_inline(
-        "must be {.val GUDHI}, {.val PHAT}, {.val Dionysus}, or {.val NA}, not {.val {value}}."
-      )
+      cli::format_inline(paste0(
+        "must be {.val GUDHI}, {.val PHAT}, {.val Dionysus}, or {.val NA},",
+        " not {.val {value}}."
+      ))
     }
   },
   default = NA_character_

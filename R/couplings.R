@@ -222,7 +222,10 @@ check_engine <- function(engine, call = rlang::caller_env()) {
   if (! rlang::is_installed(engine)) {
     cli::cli_abort(
       c(
-        "The {.pkg {engine}} package is required to use the {.val {engine}} engine.",
+        paste0(
+          "The {.pkg {engine}} package is required",
+          " to use the {.val {engine}} engine."
+        ),
         "i" = "Install it with {.run install.packages(\"{engine}\")}."
       ),
       class = "phreng_error_missing_package",
@@ -319,6 +322,8 @@ validate_coordinates_data <- function(object, data) {
   }
 }
 
+# TODO: Separate above into 'R/registration.R' and below into 'R/couplings.R'.
+
 # register couplings
 
 if_na_then <- function(x, y) {
@@ -364,6 +369,8 @@ register_coupling(
   }
 )
 
+# TODO: Revise VR couplings to class 'double' to accept & use distance metric.
+
 register_coupling(
   spec_class = PersistenceCoordinates,
   data_class = S7::class_double,
@@ -372,10 +379,17 @@ register_coupling(
   validate = validate_coordinates_data,
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
+    dist_data_expr <- as.name(paste0(
+      "stats::dist(",
+      deparse(data_expr),
+      ", method = \"",
+      object@distance_metric,
+      "\")"
+    ))
     threshold <- if_na_then(object@max_value, max(dist(data)))
     rlang::call2(
       quote(ripserr::vietoris_rips),
-      data_expr,
+      dist_data_expr,
       max_dim = object@max_dimension,
       threshold = threshold
     )
@@ -390,12 +404,19 @@ register_coupling(
   validate = validate_coordinates_data,
   recommended = FALSE,
   make_call = function(object, data, data_expr = quote(data)) {
+    dist_data_expr <- as.name(paste0(
+      "stats::dist(",
+      deparse(data_expr),
+      ", method = \"",
+      object@distance_metric,
+      "\")"
+    ))
     library <- if_na_then(object@library, "GUDHI")
     maxscale <- if_na_then(object@max_value, max(dist(data)))
     rlang::call2(
       quote(TDA::ripsDiag),
-      data_expr,
-      dist = "euclidean",
+      dist_data_expr,
+      dist = "arbitrary",
       library = library,
       maxdimension = object@max_dimension,
       maxscale = maxscale

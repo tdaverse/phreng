@@ -117,14 +117,33 @@ method(
   compute_persistence,
   list(PersistenceDistances, class_double)
 ) <- function(object, data, ...) {
-  rlang::check_dots_empty(call = rlang::caller_env(2))
-  cli::cli_abort(
-    c(
-      "Data must be a {.cls dist} object for {.fn PersistenceDistances}.",
-      "i" = "Use {.fn PersistenceCoordinates} for coordinate matrices,
-             or coerce distance matrices with {.fn as.dist}."
-    ),
-    class = "phreng_error_bad_data"
+  # TODO: Change method from 'double' to 'matrix'.
+  if (! is.matrix(data)) {
+    rlang::check_dots_empty(call = rlang::caller_env(2))
+    cli::cli_abort(
+      c(
+        paste0(
+          "Data must be a {.cls dist} object or a coordinate {.cls matrix}",
+          " for {.fn PersistenceDistances}."
+        )
+      ),
+      class = "phreng_error_bad_data"
+    )
+  }
+  if (isSymmetric(data)) {
+    cli::cli_warn(
+      c(
+        "{.arg data} was passed a symmetric matrix.",
+        "i" = "Pass {.cls dist} objects directly, not through {.fn as.matrix}."
+      )
+    )
+  }
+  dispatch_coupling(
+    object,
+    data,
+    class_double,
+    ...,
+    call = rlang::caller_env(2)
   )
 }
 
