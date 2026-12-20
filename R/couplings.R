@@ -379,17 +379,22 @@ register_coupling(
   validate = validate_coordinates_data,
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
-    dist_data_expr <- as.name(paste0(
-      "stats::dist(",
-      deparse(data_expr),
-      ", method = \"",
-      object@distance_metric,
-      "\")"
-    ))
+    # dist_data_expr <- as.name(paste0(
+    #   "stats::dist(",
+    #   deparse(data_expr),
+    #   ", method = \"",
+    #   object@distance_metric,
+    #   "\")"
+    # ))
+    dist_data_call <- rlang::call2(
+      stats::dist,
+      data_expr,
+      method = object@distance_metric
+    )
     threshold <- if_na_then(object@max_value, max(dist(data)))
     rlang::call2(
       quote(ripserr::vietoris_rips),
-      dist_data_expr,
+      dist_data_call,
       max_dim = object@max_dimension,
       threshold = threshold
     )
@@ -404,18 +409,23 @@ register_coupling(
   validate = validate_coordinates_data,
   recommended = FALSE,
   make_call = function(object, data, data_expr = quote(data)) {
-    dist_data_expr <- as.name(paste0(
-      "stats::dist(",
-      deparse(data_expr),
-      ", method = \"",
-      object@distance_metric,
-      "\")"
-    ))
+    # dist_data_expr <- as.name(paste0(
+    #   "stats::dist(",
+    #   deparse(data_expr),
+    #   ", method = \"",
+    #   object@distance_metric,
+    #   "\")"
+    # ))
+    dist_data_call <- rlang::call2(
+      stats::dist,
+      data_expr,
+      method = object@distance_metric
+    )
     library <- if_na_then(object@library, "GUDHI")
     maxscale <- if_na_then(object@max_value, max(dist(data)))
     rlang::call2(
       quote(TDA::ripsDiag),
-      dist_data_expr,
+      dist_data_call,
       dist = "arbitrary",
       library = library,
       maxdimension = object@max_dimension,

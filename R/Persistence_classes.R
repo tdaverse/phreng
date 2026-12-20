@@ -125,6 +125,7 @@ PersistenceCoordinates <- new_class(
     }
     S7::new_object(
       Persistence(max_dimension = max_dimension, max_value = max_value),
+      distance_metric = distance_metric,
       filtration = filtration,
       engine = engine,
       library = library

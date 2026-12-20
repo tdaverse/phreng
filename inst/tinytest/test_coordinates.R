@@ -54,7 +54,10 @@ expect_error(
 for (metric in c(
   "euclidean", "maximum", "manhattan", "canberra", "binary", "minkowski"
 )) {
-  spec <- PersistenceCoordinates(distance_metric = metric)
+  spec <- PersistenceCoordinates(
+    filtration = "vietoris_rips",
+    distance_metric = metric
+  )
   expect_equal(spec@distance_metric, metric)
 }
 
@@ -152,15 +155,22 @@ exit_if_not(
   requireNamespace("phutil", quietly = TRUE)
 )
 data <- phutil::noisy_circle_points
+# coordinate matrix
+coords <- matrix(
+  c(0, 0, 1, 0, 0, 1, 1, 1),
+  ncol = 2,
+  byrow = TRUE
+)
+
 # ripserr tests
 if (requireNamespace("ripserr", quietly = TRUE)) {
   spec <- PersistenceCoordinates(
     filtration = "vietoris_rips",
     engine = "ripserr",
     max_dimension = 1,
-    max_diameter = 3
+    max_value = 3
   )
-  out <- compute_persistence(spec, data)
+  out <- compute_persistence(spec, coords)
   expect_inherits(out, "persistence")
 
   # non-euclidean metric
@@ -169,9 +179,9 @@ if (requireNamespace("ripserr", quietly = TRUE)) {
     engine = "ripserr",
     distance_metric = "manhattan",
     max_dimension = 1,
-    max_diameter = 3
+    max_value = 3
   )
-  out <- compute_persistence(spec, data)
+  out <- compute_persistence(spec, coords)
   expect_inherits(out, "persistence")
 }
 
@@ -181,9 +191,9 @@ if (requireNamespace("TDA", quietly = TRUE)) {
     filtration = "vietoris_rips",
     engine = "TDA",
     max_dimension = 1,
-    max_diameter = 3
+    max_value = 3
   )
-  out <- compute_persistence(spec, data)
+  out <- compute_persistence(spec, coords)
   expect_inherits(out, "persistence")
 
   spec <- PersistenceCoordinates(
@@ -191,8 +201,8 @@ if (requireNamespace("TDA", quietly = TRUE)) {
     engine = "TDA",
     distance_metric = "manhattan",
     max_dimension = 1,
-    max_diameter = 3
+    max_value = 3
   )
-  out <- compute_persistence(spec, data)
+  out <- compute_persistence(spec, coords)
   expect_inherits(out, "persistence")
 }
