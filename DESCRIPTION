@@ -39,7 +39,8 @@ Collate:
     'available_filtrations.R'
     'available_inputs.R'
     'package_check.R'
-    'register-couplings.R'
+    'couplings.R'
     'compute_persistence.R'
     'recommend_engine.R'
+    'utilities.R'
 Config/roxygen2/version: 8.1.0

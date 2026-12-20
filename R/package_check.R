@@ -6,7 +6,6 @@
 #' @param object object to check
 #' @noRd
 
-
 check_packages <- function(object) {
   pkg <- object@engine
 

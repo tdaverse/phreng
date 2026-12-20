@@ -3,11 +3,58 @@
 #' @include Persistence_classes.R
 #' @include package_check.R
 
+#' @title Query Available Couplings for Persistent Homology Dispatch
+#'
+#' @description Query available persistent homology computations, optionally for
+#'   specified categories (mathematical object types), filtration constructions,
+#'   engines, and supported data classes.
+#'
+#' @param category Character; a [`Persistence`] category (e.g. `"grid"`).
+#' @param data_class Character; a data class (e.g. `"dist"`).
+#' @param filtration Character; a `Persistence` filtration (e.g. `"alpha"`).
+#' @param engine Character; a `Persistence` engine (e.g. `"TDA"`).
+#'
+#' @details Compatible combinations of category (mathematical object type),
+#'   filtration, engine, and data class ("couplings") are internally registered
+#'   to an invisible environment. These functions query that environment for
+#'   available couplings; `couplings()` returns their internal key strings and
+#'   `show_couplings()` additionally prints them as a tree diagram.
+#'
+#' @return A character vector of coupling keys, either visibly (`couplings()`)
+#'   or invisibly with a tree diagram to console output (`show_couplings()`).
+#'
+#' @export
+couplings <- function(
+    category = NULL,
+    data_class = NULL,
+    filtration = NULL,
+    engine = NULL
+) {
+  coupling_keys(filter_couplings(category, data_class, filtration, engine))
+}
+
+#' @rdname couplings
+#' @export
+show_couplings <- function(
+    category = NULL,
+    data_class = NULL,
+    filtration = NULL,
+    engine = NULL
+) {
+  records <- filter_couplings(category, data_class, filtration, engine)
+  keys <- coupling_keys(records)
+  lines <- format_coupling_tree(records)
+  cat(lines, sep = "\n")
+  invisible(keys)
+}
+
 if_na_then <- function(x, y) {
   if (is.na(x)) y else x
 }
 
 class_dist <- new_S3_class("dist")
+
+# helpers for registering couplings
 
 .ph_couplings <- new.env(parent = emptyenv())
 
@@ -85,6 +132,120 @@ ph_couplings <- function() {
   as.list(.ph_couplings, all.names = TRUE)
 }
 
+# query registered couplings
+
+data_class_label <- function(data_class) {
+  desc <- S7::S7_class_desc(data_class)
+  desc <- sub("^S3<(.+)>$", "\\1", desc)
+  sub("^<(.+)>$", "\\1", desc)
+}
+
+filter_couplings <- function(
+  category = NULL,
+  data_class = NULL,
+  filtration = NULL,
+  engine = NULL
+) {
+  filters <- list(
+    category = category,
+    data_class = data_class,
+    filtration = filtration,
+    engine = engine
+  )
+  for (nm in names(filters)) {
+    value <- filters[[nm]]
+    if (! is.null(value) && ! rlang::is_string(value)) {
+      cli::cli_abort("{.arg {nm}} must be a string or NULL.")
+    }
+  }
+
+  records <- ph_couplings()
+  if (length(records) == 0L) return(records)
+
+  keep <- vapply(records, function(record) {
+    values <- list(
+      category = record$category,
+      data_class = data_class_label(record$data_class),
+      filtration = record$filtration,
+      engine = record$engine
+    )
+    all(vapply(names(filters), function(nm) {
+      is.null(filters[[nm]]) || identical(values[[nm]], filters[[nm]])
+    }, logical(1)))
+  }, logical(1))
+
+  records <- unname(records[keep])
+  if (length(records) == 0L) return(records)
+
+  ord <- order(vapply(records, function(record) {
+    paste(
+      record$category,
+      record$filtration,
+      record$engine,
+      data_class_label(record$data_class),
+      sep = "|"
+    )
+  }, character(1)))
+  records[ord]
+}
+
+coupling_keys <- function(records) {
+  vapply(records, function(record) {
+    coupling_key(
+      record$category,
+      record$data_class,
+      record$filtration,
+      record$engine
+    )
+  }, character(1))
+}
+
+format_coupling_tree <- function(records) {
+  if (length(records) == 0L) return("<no couplings>")
+
+  v <- "\u2502"; h <- "\u2500"; l <- "\u2514"; j <- "\u251c"
+  branch <- function(last) paste0(if (last) l else j, h, " ")
+  pad <- function(last) if (last) "   " else paste0(v, "  ")
+  vals <- function(x, f) unique(vapply(x, `[[`, character(1), f))
+  pick <- function(x, f, value) Filter(function(r) identical(r[[f]], value), x)
+
+  lines <- character()
+  for (cat in vals(records, "category")) {
+    lines <- c(lines, cat)
+    rec_cat <- pick(records, "category", cat)
+    fils <- vals(rec_cat, "filtration")
+
+    for (i in seq_along(fils)) {
+      last_fil <- i == length(fils)
+      lines <- c(lines, paste0(branch(last_fil), fils[[i]]))
+      rec_fil <- pick(rec_cat, "filtration", fils[[i]])
+      engs <- vals(rec_fil, "engine")
+
+      for (k in seq_along(engs)) {
+        rec_eng <- pick(rec_fil, "engine", engs[[k]])
+        classes <- unique(vapply(
+          rec_eng,
+          function(x) data_class_label(x$data_class),
+          character(1)
+        ))
+        lines <- c(
+          lines,
+          paste0(
+            pad(last_fil),
+            branch(k == length(engs)),
+            engs[[k]],
+            "(",
+            paste(classes, collapse = ","),
+            ")"
+          )
+        )
+      }
+    }
+  }
+
+  lines
+}
+
 lookup_coupling <- function(
   spec_class,
   data_class,
@@ -129,6 +290,8 @@ validate_coordinates_data <- function(object, data) {
     )
   }
 }
+
+# register couplings
 
 register_coupling(
   spec_class = PersistenceDistances,
