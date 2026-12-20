@@ -5,7 +5,7 @@
 max_dimension_type <- new_property(
   class = class_numeric,
   validator = function(value) {
-    if (!(rlang::is_scalar_integer(value) ||
+    if (! (rlang::is_scalar_integer(value) ||
           rlang::is_scalar_double(value)) ||
         ! is.finite(value) || value < 0 || value %% 1 != 0) {
       cli::format_inline("must be a non-negative integer, not {.val {value}}.")
@@ -39,7 +39,7 @@ grid_filtrations <- c(
 filtration_type_distances <- new_property(
   class = class_character,
   validator = function(value) {
-    if (!rlang::is_string(value) || !value %in% distances_filtrations) {
+    if (! rlang::is_string(value) || ! value %in% distances_filtrations) {
       cli::format_inline(
         "must be one of {.val {distances_filtrations}}, not {.val {value}}."
       )
@@ -56,7 +56,7 @@ filtration_type_distances <- new_property(
 filtration_type_coordinates <- new_property(
   class = class_character,
   validator = function(value) {
-    if (!rlang::is_string(value) || !value %in% coordinates_filtrations) {
+    if (! rlang::is_string(value) || ! value %in% coordinates_filtrations) {
       cli::format_inline(
         "must be one of {.val {coordinates_filtrations}}, not {.val {value}}."
       )
@@ -73,7 +73,7 @@ filtration_type_coordinates <- new_property(
 filtration_type_grid <- new_property(
   class = class_character,
   validator = function(value) {
-    if (!rlang::is_string(value) || !value %in% grid_filtrations) {
+    if (! rlang::is_string(value) || ! value %in% grid_filtrations) {
       cli::format_inline(
         "must be one of {.val {grid_filtrations}}, not {.val {value}}."
       )
@@ -114,7 +114,7 @@ library_type <- new_property(
     valid_na <- length(value) == 1L && is.na(value)
     valid_library <- rlang::is_string(value) &&
       value %in% c("GUDHI", "PHAT", "Dionysus")
-    if (!valid_na && !valid_library) {
+    if (! valid_na && ! valid_library) {
       cli::format_inline(
         "must be {.val GUDHI}, {.val PHAT}, {.val Dionysus}, or {.val NA}, not {.val {value}}."
       )
@@ -128,7 +128,7 @@ library_type <- new_property(
 sublevel_type <- new_property(
   class = class_logical,
   validator = function(value) {
-    if (!rlang::is_bool(value)) {
+    if (! rlang::is_bool(value)) {
       cli::format_inline("must be either {.code TRUE} or {.code FALSE}.")
     }
   },
