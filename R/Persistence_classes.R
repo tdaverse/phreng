@@ -41,9 +41,7 @@
 #' @param filtration Character; the graded topological structure built on a data
 #'   set, whose persistent homology to compute.
 #' @param engine Character; the back-end function or package used to compute
-#'   persistent homology. Pass `NULL` to derive it from `filtration`:
-#'   `"ripserr"` for Vietoris–Rips and cubical filtrations, `"TDA"` for alpha
-#'   and triangulation filtrations.
+#'   persistent homology. Pass `NULL` to derive the default from `filtration`.
 #' @param sublevel Logical; whether to compute persistent homology of a sublevel
 #'   (default) or superlevel filtration.
 #' @param library Character; C++ library used by the [TDA][TDA::TDA-package]
@@ -60,14 +58,7 @@ Persistence <- new_class(
   )
 )
 
-default_engine <- function(filtration) {
-  if (identical(filtration, "vietoris_rips") ||
-    identical(filtration, "cubical")) {
-    "ripserr"
-  } else {
-    "TDA"
-  }
-}
+
 
 validate_engine_library <- function(self) {
   if (identical(self@engine, "ripserr") && ! is.na(self@library)) {
@@ -95,7 +86,7 @@ PersistenceDistances <- new_class(
     filtration = "vietoris_rips"
   ) {
     if (is.null(engine)) {
-      engine <- default_engine(filtration)
+      engine <- default_engine(filtration, filtration_type_distances)
     }
     S7::new_object(
       Persistence(max_dimension = max_dimension, max_value = max_value),
@@ -126,7 +117,7 @@ PersistenceCoordinates <- new_class(
     filtration = "alpha"
   ) {
     if (is.null(engine)) {
-      engine <- default_engine(filtration)
+      engine <- default_engine(filtration, filtration_type_coordinates)
     }
     S7::new_object(
       Persistence(max_dimension = max_dimension, max_value = max_value),
@@ -180,7 +171,7 @@ PersistenceGrid <- new_class(
     sublevel = TRUE
   ) {
     if (is.null(engine)) {
-      engine <- default_engine(filtration)
+      engine <- default_engine(filtration, filtration_type_grid)
     }
     S7::new_object(
       Persistence(max_dimension = max_dimension, max_value = max_value),

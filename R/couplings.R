@@ -48,12 +48,6 @@ show_couplings <- function(
   invisible(keys)
 }
 
-if_na_then <- function(x, y) {
-  if (is.na(x)) y else x
-}
-
-class_dist <- new_S3_class("dist")
-
 # helpers for registering couplings
 
 .ph_couplings <- new.env(parent = emptyenv())
@@ -112,6 +106,30 @@ register_coupling <- function(
     cli::cli_abort(
       "A coupling is already registered for {.val {key}}."
     )
+  }
+
+  # ensure unique recommendations
+  if (recommended) {
+    records <- ph_couplings()
+    conflicts <- Filter(function(record) {
+      identical(record$filtration, filtration) &&
+        identical(
+          data_class_label(record$data_class),
+          data_class_label(data_class)
+        ) &&
+        isTRUE(record$recommended) &&
+        ! identical(record$engine, engine)
+    }, records)
+    if (length(conflicts) > 0L) {
+      cli::cli_abort(
+        c(
+          "Only one engine may be recommended for a filtration and data class.",
+          "x" = "Filtration: {.val {filtration}}.",
+          "x" = "Data class: {.val {data_class_label(data_class)}}.",
+          "x" = "Engines: {.val {unique(c(conflicts[[1]]$engine, engine))}}."
+        )
+      )
+    }
   }
 
   coupling <- list(
@@ -200,6 +218,43 @@ coupling_keys <- function(records) {
   }, character(1))
 }
 
+check_engine <- function(engine, call = rlang::caller_env()) {
+  if (! rlang::is_installed(engine)) {
+    cli::cli_abort(
+      c(
+        "The {.pkg {engine}} package is required to use the {.val {engine}} engine.",
+        "i" = "Install it with {.run install.packages(\"{engine}\")}."
+      ),
+      class = "phreng_error_missing_package",
+      package = engine,
+      call = call
+    )
+  }
+}
+
+default_engine <- function(filtration, property) {
+  problem <- property$validator(filtration)
+  if (! is.null(problem)) {
+    cli::cli_abort(problem)
+  }
+
+  records <- filter_couplings(filtration = filtration)
+  recommended <- Filter(function(record) isTRUE(record$recommended), records)
+  if (length(recommended) == 0L) {
+    cli::cli_abort(
+      c(
+        "No recommended engine is registered for the requested filtration.",
+        "x" = "Filtration: {.val {filtration}}."
+      )
+    )
+  }
+  rec <- recommended[order(coupling_keys(recommended))][[1L]]
+
+  check_engine(rec$engine)
+
+  return(rec$engine)
+}
+
 format_coupling_tree <- function(records) {
   if (length(records) == 0L) return("<no couplings>")
 
@@ -246,33 +301,6 @@ format_coupling_tree <- function(records) {
   lines
 }
 
-lookup_coupling <- function(
-  spec_class,
-  data_class,
-  filtration,
-  engine,
-  call = rlang::caller_env()
-) {
-  spec_class <- S7::as_class(spec_class)
-  data_class <- S7::as_class(data_class)
-  key <- coupling_key(spec_category(spec_class), data_class, filtration, engine)
-
-  if (! exists(key, envir = .ph_couplings, inherits = FALSE)) {
-    cli::cli_abort(
-      c(
-        "No registered coupling for {.val {S7::S7_class_desc(spec_class)}}",
-        " and {.val {S7::S7_class_desc(data_class)}}.",
-        "x" = "Filtration: {.val {filtration}}.",
-        "x" = "Engine: {.val {engine}}."
-      ),
-      class = "phreng_error_no_coupling",
-      call = call
-    )
-  }
-
-  get(key, envir = .ph_couplings, inherits = FALSE)
-}
-
 validate_grid_data <- function(object, data) {
   if (! (is.matrix(data) || is.array(data))) {
     cli::cli_abort(
@@ -292,6 +320,12 @@ validate_coordinates_data <- function(object, data) {
 }
 
 # register couplings
+
+if_na_then <- function(x, y) {
+  if (is.na(x)) y else x
+}
+
+class_dist <- new_S3_class("dist")
 
 register_coupling(
   spec_class = PersistenceDistances,

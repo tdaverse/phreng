@@ -38,18 +38,40 @@
 #'   }
 #'   Double dispatch on the specification category and data class hard-gate
 #'   inputs to compatible pairings. An internal helper then seeks a coupling
-#'   with the specified filtration and engine, falling back to alternatives
-#'   when possible and permitted.
+#'   with the specified filtration and engine.
 #'
 #' @return A [`persistence`][phutil::persistence] object.
 #'
 #' @export
 compute_persistence <- new_generic("compute_persistence", c("object", "data"))
 
-# REVIEW: Add an argument e.g. `fallback = "engine"`.
-# When filtration or engine is NOT manually passed, ignore this argument.
-# Otherwise, use this argument to decide whether to fall back to alternatives.
-# When falling back, print one warning per execution (not call).
+lookup_coupling <- function(
+    spec_class,
+    data_class,
+    filtration,
+    engine,
+    call = rlang::caller_env()
+) {
+  spec_class <- S7::as_class(spec_class)
+  data_class <- S7::as_class(data_class)
+  key <- coupling_key(spec_category(spec_class), data_class, filtration, engine)
+
+  if (! exists(key, envir = .ph_couplings, inherits = FALSE)) {
+    cli::cli_abort(
+      c(
+        "No registered coupling for {.val {S7::S7_class_desc(spec_class)}}",
+        " and {.val {S7::S7_class_desc(data_class)}}.",
+        "x" = "Filtration: {.val {filtration}}.",
+        "x" = "Engine: {.val {engine}}."
+      ),
+      class = "phreng_error_no_coupling",
+      call = call
+    )
+  }
+
+  get(key, envir = .ph_couplings, inherits = FALSE)
+}
+
 dispatch_coupling <- function(
     object,
     data,
@@ -65,7 +87,7 @@ dispatch_coupling <- function(
     object@engine,
     call = call
   )
-  check_packages(object)
+  check_engine(object@engine, call = call)
   if (! is.null(coupling$validate)) {
     coupling$validate(object, data)
   }

@@ -89,6 +89,7 @@ filtration_type_grid <- new_property(
 
 # engine & other implementation properties
 
+# FIXME: `engine` should be checked against registered engine list.
 engine_validator <- function(value) {
   if (!rlang::is_string(value) || !value %in% c("TDA", "ripserr")) {
     cli::format_inline(
