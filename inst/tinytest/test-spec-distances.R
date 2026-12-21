@@ -2,15 +2,21 @@
 
 # -- filtration constraints ----------------------------------------------------
 
-# TODO: Check for argument name, incidental phrasing.
 expect_error(
   PersistenceDistances(filtration = "alpha"),
-  "must be one of"
+  "filtration"
 )
-# TODO: Check for argument name, incidental phrasing.
+expect_error(
+  PersistenceDistances(filtration = "alpha", engine = "TDA"),
+  "filtration"
+)
 expect_error(
   PersistenceDistances(filtration = "unrecognized"),
-  "must be one of"
+  "filtration"
+)
+expect_error(
+  PersistenceDistances(filtration = "unrecognized", "ripserr"),
+  "filtration"
 )
 
 # -- successful specification & computation ------------------------------------

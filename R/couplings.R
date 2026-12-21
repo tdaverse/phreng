@@ -278,10 +278,10 @@ check_engine <- function(engine, call = rlang::caller_env()) {
   }
 }
 
-default_engine <- function(filtration, property) {
+default_engine <- function(filtration, property, call = rlang::caller_env()) {
   problem <- property$validator(filtration)
   if (! is.null(problem)) {
-    cli::cli_abort(problem)
+    cli::cli_abort("{.arg filtration} {problem}", call = call)
   }
 
   records <- filter_couplings(filtration = filtration)
