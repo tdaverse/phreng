@@ -351,6 +351,24 @@ register_coupling(
 
 register_coupling(
   spec_class = PersistenceDistances,
+  data_class = S7::class_double,
+  filtration = "vietoris_rips",
+  engine = "ripserr",
+  recommended = TRUE,
+  make_call = function(object, data, data_expr = quote(data)) {
+    # TODO: Change default to `Inf`.
+    threshold <- if_na_then(object@max_value, max(dist(data)))
+    rlang::call2(
+      quote(ripserr::vietoris_rips),
+      data_expr,
+      max_dim = object@max_dimension,
+      threshold = threshold
+    )
+  }
+)
+
+register_coupling(
+  spec_class = PersistenceDistances,
   data_class = class_dist,
   filtration = "vietoris_rips",
   engine = "TDA",
@@ -364,6 +382,26 @@ register_coupling(
       library = library,
       maxdimension = object@max_dimension,
       dist = "arbitrary",
+      maxscale = maxscale
+    )
+  }
+)
+
+register_coupling(
+  spec_class = PersistenceDistances,
+  data_class = S7::class_double,
+  filtration = "vietoris_rips",
+  engine = "TDA",
+  recommended = FALSE,
+  make_call = function(object, data, data_expr = quote(data)) {
+    library <- if_na_then(object@library, "Dionysus")
+    maxscale <- if_na_then(object@max_value, max(dist(data)))
+    rlang::call2(
+      quote(TDA::ripsDiag),
+      data_expr,
+      library = library,
+      maxdimension = object@max_dimension,
+      dist = "euclidean",
       maxscale = maxscale
     )
   }

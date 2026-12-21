@@ -139,6 +139,7 @@ PersistenceCoordinates <- new_class(
     }
     if (identical(self@filtration, "alpha") &&
       identical(self@engine, "ripserr")) {
+      # TODO: Consult the coupling registry and suggest compatible alternatives.
       problems <- c(
         problems,
         cli::format_inline("Alpha complexes require the {.val TDA} engine.")
@@ -215,6 +216,7 @@ PersistenceGrid <- new_class(
     }
     if (identical(self@filtration, "cubical") &&
       ! identical(self@engine, "ripserr")) {
+      # TODO: Consult the coupling registry and suggest compatible alternatives.
       problems <- c(
         problems,
         cli::format_inline(
@@ -224,6 +226,7 @@ PersistenceGrid <- new_class(
     }
     if (identical(self@filtration, "triangulation") &&
       ! identical(self@engine, "TDA")) {
+      # TODO: Consult the coupling registry and suggest compatible alternatives.
       problems <- c(
         problems,
         cli::format_inline(

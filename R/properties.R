@@ -36,6 +36,7 @@ grid_filtrations <- c(
   "triangulation"
 )
 
+# TODO: Begin error sentence with argument name (differs when `engine` passed).
 filtration_type_distances <- new_property(
   class = class_character,
   validator = function(value) {
@@ -53,6 +54,7 @@ filtration_type_distances <- new_property(
   default = "vietoris_rips"
 )
 
+# TODO: Begin error sentence with argument name (differs when `engine` passed).
 filtration_type_coordinates <- new_property(
   class = class_character,
   validator = function(value) {
@@ -70,6 +72,7 @@ filtration_type_coordinates <- new_property(
   default = "alpha"
 )
 
+# TODO: Begin error sentence with argument name (differs when `engine` passed).
 filtration_type_grid <- new_property(
   class = class_character,
   validator = function(value) {
@@ -89,6 +92,7 @@ filtration_type_grid <- new_property(
 
 # engine & other implementation properties
 
+# TODO: Begin error sentence with argument name (differs when `engine` passed).
 engine_validator <- function(value) {
   engines <- sort(unique(vapply(
     ph_couplings(),
@@ -119,6 +123,7 @@ distance_metrics <- c(
   "minkowski"
 )
 
+# TODO: Begin error sentence with argument name (differs when `engine` passed).
 distance_metric_type <- new_property(
   class = class_character,
   validator = function(value) {
