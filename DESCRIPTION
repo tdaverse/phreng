@@ -34,5 +34,6 @@ Collate:
     'properties.R'
     'Persistence_classes.R'
     'couplings.R'
+    'registry.R'
     'compute_persistence.R'
 Config/roxygen2/version: 8.1.0

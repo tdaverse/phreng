@@ -1,6 +1,6 @@
 #' @include aaa.R
 #' @include properties.R
-
+#'
 #' @title Specify Persistent Homology for Dispatch
 #'
 #' @description [S7 classes][S7::S7_classes] to specify filtrations, parameters,

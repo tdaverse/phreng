@@ -1,4 +1,5 @@
 #' @include aaa.R
+#'
 
 # parent class properties
 

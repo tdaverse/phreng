@@ -1,7 +1,7 @@
 #' @include aaa.R
 #' @include Persistence_classes.R
 #' @include couplings.R
-
+#'
 #' @title Compute Persistent Homology by Dispatch
 #'
 #' @description An [S7 generic][S7::S7_generics] to dispatch a persistent
