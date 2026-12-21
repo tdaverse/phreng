@@ -10,6 +10,7 @@ export(available_inputs)
 export(compute_persistence)
 export(couplings)
 export(recommend_engine)
+export(registered_couplings)
 export(show_couplings)
 if (getRversion() < "4.3.0") importFrom("S7", "@")
 importFrom(S7,

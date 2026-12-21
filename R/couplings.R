@@ -17,11 +17,14 @@
 #' @details Compatible combinations of category (mathematical object type),
 #'   filtration, engine, and data class ("couplings") are internally registered
 #'   to an invisible environment. These functions query that environment for
-#'   available couplings; `couplings()` returns their internal key strings and
-#'   `show_couplings()` additionally prints them as a tree diagram.
+#'   available couplings; `couplings()` returns their internal key strings,
+#'   `show_couplings()` additionally prints them as a tree diagram, and
+#'   `registered_couplings()` returns them a data frame.
 #'
 #' @return A character vector of coupling keys, either visibly (`couplings()`)
-#'   or invisibly with a tree diagram to console output (`show_couplings()`).
+#'   or invisibly with a tree diagram to console output (`show_couplings()`), or
+#'   a data frame with one row per coupling and columns `category`,
+#'   `data_class`, `filtration`, `engine`, and `recommended`.
 #'
 #' @export
 couplings <- function(
@@ -46,6 +49,47 @@ show_couplings <- function(
   lines <- format_coupling_tree(records)
   cat(lines, sep = "\n")
   invisible(keys)
+}
+
+#' @rdname couplings
+#' @export
+registered_couplings <- function(
+    category = NULL,
+    data_class = NULL,
+    filtration = NULL,
+    engine = NULL
+) {
+  records <- filter_couplings(category, data_class, filtration, engine)
+  .registered_couplings <- data.frame(
+    category = vapply(
+      records,
+      function(record) record$category,
+      character(1)
+    ),
+    data_class = vapply(
+      records,
+      function(record) data_class_label(record$data_class),
+      character(1)
+    ),
+    filtration = vapply(
+      records,
+      function(record) record$filtration,
+      character(1)
+    ),
+    engine = vapply(
+      records,
+      function(record) record$engine,
+      character(1)
+    ),
+    recommended = vapply(
+      records,
+      function(record) record$recommended,
+      logical(1)
+    ),
+    stringsAsFactors = FALSE
+  )
+  rownames(.registered_couplings) <- NULL
+  .registered_couplings
 }
 
 # helpers for registering couplings

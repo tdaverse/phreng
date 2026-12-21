@@ -3,11 +3,19 @@
 \name{couplings}
 \alias{couplings}
 \alias{show_couplings}
+\alias{registered_couplings}
 \title{Query Available Couplings for Persistent Homology Dispatch}
 \usage{
 couplings(category = NULL, data_class = NULL, filtration = NULL, engine = NULL)
 
 show_couplings(
+  category = NULL,
+  data_class = NULL,
+  filtration = NULL,
+  engine = NULL
+)
+
+registered_couplings(
   category = NULL,
   data_class = NULL,
   filtration = NULL,
@@ -25,7 +33,9 @@ show_couplings(
 }
 \value{
 A character vector of coupling keys, either visibly (\code{couplings()})
-or invisibly with a tree diagram to console output (\code{show_couplings()}).
+or invisibly with a tree diagram to console output (\code{show_couplings()}), or
+a data frame with one row per coupling and columns \code{category},
+\code{data_class}, \code{filtration}, \code{engine}, and \code{recommended}.
 }
 \description{
 Query available persistent homology computations, optionally for
@@ -36,6 +46,7 @@ engines, and supported data classes.
 Compatible combinations of category (mathematical object type),
 filtration, engine, and data class ("couplings") are internally registered
 to an invisible environment. These functions query that environment for
-available couplings; \code{couplings()} returns their internal key strings and
-\code{show_couplings()} additionally prints them as a tree diagram.
+available couplings; \code{couplings()} returns their internal key strings,
+\code{show_couplings()} additionally prints them as a tree diagram, and
+\code{registered_couplings()} returns them a data frame.
 }

@@ -29,6 +29,29 @@ expect_true(any(grepl("ripserr\\(double\\)", out)))
 
 expect_equal(phreng:::format_coupling_tree(list()), "<no couplings>")
 
+# -- `registered_couplings()` --------------------------------------------------
+
+all_couplings <- registered_couplings()
+expect_inherits(all_couplings, "data.frame")
+expect_equal(
+  names(all_couplings),
+  c("category", "data_class", "filtration", "engine", "recommended")
+)
+expect_true(is.character(all_couplings$category))
+expect_true(is.character(all_couplings$data_class))
+expect_true(is.character(all_couplings$filtration))
+expect_true(is.character(all_couplings$engine))
+expect_true(is.logical(all_couplings$recommended))
+
+expect_equal(nrow(all_couplings), length(all_keys))
+expect_equal(anyDuplicated(all_couplings), 0L)
+
+expect_silent(phalse_couplings <- registered_couplings(category = "nope"))
+expect_inherits(phalse_couplings, "data.frame")
+expect_equal(nrow(phalse_couplings), 0L)
+
+expect_error(registered_couplings(category = 1), "category")
+
 # -- `lookup_coupling()` -------------------------------------------------------
 
 rec <- phreng:::lookup_coupling(
