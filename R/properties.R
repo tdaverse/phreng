@@ -112,7 +112,6 @@ engine_type <- new_property(
   default = "TDA"
 )
 
-# TODO: Support minkowski metrics for arbitrary powers.
 # TODO: Support {proxy} metrics.
 distance_metrics <- c(
   "euclidean",
@@ -136,16 +135,16 @@ distance_metric_type <- new_property(
   default = "euclidean"
 )
 
-# TODO: Can the property be omitted but the logic retained?
+TDA_libraries <- c("GUDHI", "PHAT", "Dionysus")
+
 library_type <- new_property(
   class = class_character,
   validator = function(value) {
     valid_na <- length(value) == 1L && is.na(value)
-    valid_library <- rlang::is_string(value) &&
-      value %in% c("GUDHI", "PHAT", "Dionysus")
+    valid_library <- rlang::is_string(value) && value %in% TDA_libraries
     if (! valid_na && ! valid_library) {
       cli::format_inline(paste0(
-        "must be {.val GUDHI}, {.val PHAT}, {.val Dionysus}, or {.val NA},",
+        "must be one of {.val {c(TDA_libraries, NA)}},",
         " not {.val {value}}."
       ))
     }

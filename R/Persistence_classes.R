@@ -108,7 +108,6 @@ PersistenceDistances <- new_class(
       library = library
     )
   },
-  # validator = check_engine_library
   validator = function(self) {
     problems <- character()
     engine_problem <- check_engine_library(self)
