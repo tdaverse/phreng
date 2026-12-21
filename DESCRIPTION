@@ -19,11 +19,10 @@ Imports:
     cli,
     rlang,
     S7,
-    phutil,
-    stringr
+    phutil
 Suggests:
     TDA,
-    ripserr,
+    ripserr (>= 1.0.0),
     knitr,
     rmarkdown,
     tinytest
@@ -34,12 +33,6 @@ Collate:
     'aaa.R'
     'properties.R'
     'Persistence_classes.R'
-    'engine_metadata.R'
-    'available_classes.R'
-    'available_engines.R'
-    'available_filtrations.R'
-    'available_inputs.R'
+    'couplings.R'
     'compute_persistence.R'
-    'package_check.R'
-    'recommend_engine.R'
 Config/roxygen2/version: 8.1.0

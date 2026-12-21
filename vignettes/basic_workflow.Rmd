@@ -18,113 +18,92 @@ knitr::opts_chunk$set(
 library(phreng)
 ```
 
-This vignette introduces the basic workflow for computing persistence homology in `phreng`.
+This vignette introduces the basic workflow for using the phreng package to compute persistence homology.
 
-## Choosing an Engine
+## Specifying the Computation
 
-`phreng` supports two different computational engines, `TDA` and `ripserr`, but they do not both support every filtration. Before creating a persistence specification, users can see which filtrations are available, their inputs, and which engines support them.
+phreng currently supports two computational engines, the packages TDA and ripserr, but these packages support different filtrations. Users can see what filtrations are available, what mathematical objects (stored as what data types) they can be constructed on, and which engines support them as a data frame:
 
 ```{r}
-available_filtrations()
+registered_couplings()
 ```
 
-This returns a table showing which engines support each currently available filtration.
+The `recommended` column flags the default engine for each coupling of object (`category`), data type (`data_class`), and filtration. The more efficient ripserr functions are preferred when applicable, while TDA is the sole provider of some additional filtrations.
 
-If you already know which filtration you would like to compute, you can use `phreng` to see which engines support it.
+If you already know which filtration you would like to compute, you can filter the couplings to see which engines support it:
 
 ```{r}
-available_engines("cubical")
-
-available_engines("vietoris_rips")
+registered_couplings(filtration = "vietoris_rips")
 ```
 
-If an unsupported filtration is requested, the function returns an error directing the user toward `available_filtrations()`.
-
-You can also check which input types are supported for a filtration.
+You can also display the available engines in a tree diagram that represents the mathematical concepts as levels in the hierarchy and the computational options at the leaves:
 
 ```{r}
-available_inputs("cubical")
-
-available_inputs("vietoris_rips")
+show_couplings(category = "coordinates")
 ```
 
-You can also check which classes are supported for a particular filtration and/or input.
+Another function returns a simple vector of the internal keys of these couplings:
 
 ```{r}
-available_classes(
-  filtration = "vietoris_rips",
-  input = "distances"
-)
-
-available_classes(
-  filtration = "vietoris_rips",
-  input = "coordinates"
-)
-
-available_classes(
-  filtration = "alpha"
-)
-
-available_classes(
-  input = "grid"
-)
-```
-
-Finally, you can use `recommend_engine()` to choose an appropriate engine.
-
-```{r}
-recommend_engine(
-  filtration = "vietoris_rips",
-  input = "coordinates"
-)
+couplings(filtration = "vietoris_rips")
 ```
 
 ## Example Workflow
 
-The user will need to call two functions. The first function creates a *specification* that encapsulates which type of data object and method for computing persistence are being used. The second function takes the specification from the first function and the data for which you are computing persistence.
-
-Two specifications designed for coordinate data will be created.
+The user will need to call two functions. The first function, `PersistenceCoordinates()`, creates a *specification* that encapsulates the mathematical object, the filtration to construct on it, and the engine to use. We prepare two specifications for comuting Vietoris–Rips persistent homology up to degree 2:
 
 ```{r}
-spec1 <- PersistenceCoordinates(filtration = "vietoris_rips", engine = "ripserr", max_dimension = 2)
-spec2 <- PersistenceCoordinates(filtration = "vietoris_rips", engine = "TDA", max_dimension = 2)
+spec1 <- PersistenceCoordinates(
+  filtration = "vietoris_rips",
+  engine = "ripserr",
+  max_dimension = 2
+)
+spec2 <- PersistenceCoordinates(
+  filtration = "vietoris_rips",
+  engine = "TDA",
+  max_dimension = 2
+)
 ```
 
-This specification chooses which R package and implementation, called the *engine*, will be used to compute the persistence. It also chooses which filtration the computation will implement. There are other options the user can specify such as maximum scale of the filtration or which `TDA` library to be used.
+These specifications declare which R package implementation, called the *engine*, will be used to compute the persistence. They also declare which filtration the engine will use (and will err if the engine does not support the filtration). The user can specify other options, such as the maximum value of the filtration or which TDA package library to use.
 
-The persistence computation will now be completed. The data set `noisy_circle_points` will be used as the example coordinate data.
+The second function, `compute_persistence()`, takes the specification as its first argument and the data for which you are computing persistence as its second argument. The data set `noisy_circle_points` from the phutil package will be used as example coordinate data:
 
 ```{r}
 out1 <- compute_persistence(spec1, phutil::noisy_circle_points)
 out2 <- compute_persistence(spec2, phutil::noisy_circle_points)
-out1 
-out2 
 ```
 
-This same workflow can be replicated with the other available `Persistence_<math object>` specifications.
+The outputs are converted to the `persistence` class provided by phutil:
 
-### Equivalent Output with Minor Differences
+```{r}
+out1
+out2
+```
 
-There may be some minor differences between implementations using a different *engine*. The output below shows the birth and death time of the 1 dimensional homological features.
+`compute_persistence()` is a general function with a method for each coupling of specification and data class. In this way, the same workflow can be replicated with other `Persistence<Category>()` specifications.
+
+### Differences in Output
+
+There may be differences in the output between implementations using different engines. The comparison below shows the birth and death times of the degree-1 homological features:
 
 ```{r}
 out1$pairs[[2]]
 out2$pairs[[2]]
 ```
 
-The values of the births and deaths are same until the $10^{-8}$ths place. Some minor differences are to be expected due to implementation differences between the packages.
+The values of the births and deaths are same down to $10^{-8}$, though they are stored in different orders. Such minor differences are to be expected but should be accounted for when designing and testing workflows.
 
 ## Updating Specifications
 
-This package is designed using the `S7` package, and the specifications defined by `Persistence_<math object>` are `S7` objects.
-After a specification has been defined, it can be updated using the \@ operator. 
+This package is designed using the S7 package; the specifications created by `Persistence<Category>()` are `S7` objects, and the double-dispatch used by `compute_persistence()` is enabled by S7. After a specification has been defined, it can still be updated using the \@ operator:
 
 ```{r}
-spec1@max_dimension <- 1
-spec2@max_dimension <- 1
+spec1@max_dimension <- 0
+spec2@max_dimension <- 0
 ```
 
-After updates are made, the calculations can be rerun. Now only homological features of dimension 0 and 1 will be included in the calculation.
+After updates are made, the calculations can be rerun. Now only homological degree-zero features will be included in the calculation, reducing the computational time:
 
 ```{r}
 compute_persistence(spec1, phutil::noisy_circle_points)

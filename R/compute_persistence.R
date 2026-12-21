@@ -1,73 +1,149 @@
 #' @include aaa.R
 #' @include Persistence_classes.R
+#' @include couplings.R
 
-class_dist <- new_S3_class("dist")
-
-#' @title Compute Persistent Homology
+#' @title Compute Persistent Homology by Dispatch
 #'
-#' @description This function is an S7 generic which dispatches based on the
-#'   user specification and the class of the data. The function standardizes
-#'   output by converting it to a `persistence` object.
+#' @description An [S7 generic][S7::S7_generics] to dispatch a persistent
+#'   homology engine based on persistence specification and data type.
 #'
-#' @param object user specification of class [PersistenceDistances],
-#'   [PersistenceCoordinates], or [PersistenceGrid]
-#' @param data object on which to compute persistent homology, must be of a
-#'   class compatible with object
+#' @param object Specification of class [`PersistenceDistances`],
+#'   [`PersistenceCoordinates`], or [`PersistenceGrid`].
+#' @param data Data set (object) on which to compute persistent homology; must
+#'   be of a class compatible with the specification.
 #' @param ... reserved for future engine-specific arguments; currently must be
-#'   empty
+#'   empty.
 #'
-#' @return class `persistence` object
+#' @details `compute_persistence()` is an S7 generic that uses double dispatch
+#'   on a [`Persistence`] specification `object` and a compatible data set
+#'   `data` to deploy an engine to compute `object`-specified persistent
+#'   homology of `data`.
+#'
+#'   `compute_persistence()` relies on a collection of registered couplings of
+#'   the following variables:
+#'   \describe{
+#'     \item{category}{
+#'       the type of mathematical object;
+#'       each has its own `Persistence` specification subclass
+#'     }
+#'     \item{class}{the S3 or S7 class of the data set, e.g. `"dist"`}
+#'     \item{filtration}{
+#'       the graded topological structure built on the data set,
+#'       whose persistent homology is to be computed
+#'     }
+#'     \item{engine}{
+#'       the R package or function that will compute persistent homology,
+#'       e.g. `"TDA"`
+#'     }
+#'   }
+#'   Double dispatch on the specification category and data class hard-gate
+#'   inputs to compatible pairings. An internal helper then seeks a coupling
+#'   with the specified filtration and engine.
+#'
+#' @return A [`persistence`][phutil::persistence] object.
+#'
 #' @export
 compute_persistence <- new_generic("compute_persistence", c("object", "data"))
 
+lookup_coupling <- function(
+    spec_class,
+    data_class,
+    filtration,
+    engine,
+    call = rlang::caller_env()
+) {
+  spec_class <- S7::as_class(spec_class)
+  data_class <- S7::as_class(data_class)
+  key <- coupling_key(spec_category(spec_class), data_class, filtration, engine)
 
-# REVIEW: Can we set up conditionals to use an alternative package if the
-# requested package is not installed? (Should we do this?)
+  if (! exists(key, envir = .ph_couplings, inherits = FALSE)) {
+    cli::cli_abort(
+      c(
+        "No registered coupling for {.val {S7::S7_class_desc(spec_class)}}",
+        " and {.val {S7::S7_class_desc(data_class)}}.",
+        "x" = "Filtration: {.val {filtration}}.",
+        "x" = "Engine: {.val {engine}}."
+      ),
+      class = "phreng_error_no_coupling",
+      call = call
+    )
+  }
+
+  get(key, envir = .ph_couplings, inherits = FALSE)
+}
+
+dispatch_coupling <- function(
+    object,
+    data,
+    data_class,
+    ...,
+    call = rlang::caller_env()
+) {
+  rlang::check_dots_empty(call = call)
+  coupling <- lookup_coupling(
+    S7::S7_class(object),
+    data_class,
+    object@filtration,
+    object@engine,
+    call = call
+  )
+  check_engine(object@engine, call = call)
+  if (! is.null(coupling$validate)) {
+    coupling$validate(object, data)
+  }
+  ph_call <- coupling$make_call(object, data, data_expr = quote(data))
+  res <- rlang::eval_tidy(ph_call, env = rlang::current_env())
+  # FIXME: Remove this line once `as_persistence()` accommodates missing values.
+  res[is.na(res)] <- Inf
+  res <- as_persistence(res)
+  attr(res, "phreng_call") <- ph_call
+  res
+}
 
 method(
   compute_persistence,
   list(PersistenceDistances, class_dist)
 ) <- function(object, data, ...) {
-  rlang::check_dots_empty(call = rlang::caller_env(2))
-  check_packages(object)
-  res <- NULL
-  if (object@engine == "ripserr") {
-    res <- ripserr::vietoris_rips(
-      data,
-      max_dim = object@max_dimension,
-      threshold = ifelse(is.na(object@max_diameter),
-        max(data),
-        object@max_diameter
-      )
-    )
-  } else if (object@engine == "TDA") {
-    res <- TDA::ripsDiag(
-      data,
-      library = ifelse(is.na(object@library), "Dionysus", object@library),
-      maxdimension = object@max_dimension,
-      dist = "arbitrary",
-      maxscale = ifelse(is.na(object@max_diameter),
-        max(data),
-        object@max_diameter
-      )
-    )
-  }
-  res <- as_persistence(res)
-  res
+  dispatch_coupling(
+    object,
+    data,
+    class_dist,
+    ...,
+    call = rlang::caller_env(2)
+  )
 }
 
-# TODO: Allow this, setting `distance_metric = "euclidean"`.
 method(
   compute_persistence,
   list(PersistenceDistances, class_double)
 ) <- function(object, data, ...) {
-  rlang::check_dots_empty(call = rlang::caller_env(2))
-  cli::cli_abort(
-    c(
-      "Data must be a {.cls dist} object for {.fn PersistenceDistances}.",
-      "i" = "Use {.fn PersistenceCoordinates} for coordinate matrices, or coerce distance matrices with {.fn as.dist}."
-    ),
-    class = "phreng_error_bad_data"
+  # TODO: Change method from 'double' to 'matrix'.
+  if (! is.matrix(data)) {
+    rlang::check_dots_empty(call = rlang::caller_env(2))
+    cli::cli_abort(
+      c(
+        paste0(
+          "Data must be a {.cls dist} object or a coordinate {.cls matrix}",
+          " for {.fn PersistenceDistances}."
+        )
+      ),
+      class = "phreng_error_bad_data"
+    )
+  }
+  if (isSymmetric(data)) {
+    cli::cli_warn(
+      c(
+        "{.arg data} was passed a symmetric matrix.",
+        "i" = "Pass {.cls dist} objects directly, not through {.fn as.matrix}."
+      )
+    )
+  }
+  dispatch_coupling(
+    object,
+    data,
+    class_double,
+    ...,
+    call = rlang::caller_env(2)
   )
 }
 
@@ -75,119 +151,24 @@ method(
   compute_persistence,
   list(PersistenceCoordinates, class_double)
 ) <- function(object, data, ...) {
-  rlang::check_dots_empty(call = rlang::caller_env(2))
-  check_packages(object)
-  res <- NULL
-  if (is.matrix(data) || is.array(data)) {
-    if (object@engine == "ripserr") {
-      res <- ripserr::vietoris_rips(
-        data,
-        max_dim = object@max_dimension,
-        threshold = ifelse(is.na(object@max_diameter),
-          max(dist(data)),
-          object@max_diameter
-        )
-      )
-    } else if (object@engine == "TDA") {
-      if (object@filtration == "vietoris_rips") {
-        res <- TDA::ripsDiag(
-          data,
-          dist = "euclidean",
-          library = ifelse(is.na(object@library), "GUDHI", object@library),
-          maxdimension = object@max_dimension,
-          maxscale = ifelse(is.na(object@max_diameter),
-            max(dist(data)),
-            object@max_diameter
-          )
-        )
-      }
-      if (object@filtration == "alpha") {
-        if (NCOL(data) == 3) {
-          res <- TDA::alphaShapeDiag(
-            data,
-            library = ifelse(is.na(object@library),
-                             c("GUDHI", "Dionysus"),
-                             object@library
-            ),
-            maxdimension = object@max_dimension
-          )
-        } else {
-          res <- TDA::alphaComplexDiag(
-            data,
-            library = ifelse(is.na(object@library),
-                             c("GUDHI", "Dionysus"),
-                             object@library
-            ),
-            maxdimension = object@max_dimension
-          )
-        }
-        if (! is.na(object@max_diameter)) {
-          cli::cli_warn(
-            c(
-              "{.arg max_diameter} is not supported for {.val alpha} filtrations.",
-              "i" = "The supplied value will be ignored."
-            ),
-            class = "phreng_warning_max_diameter_ignored"
-          )
-        }
-      }
-    }
-    res <- as_persistence(res)
-    res
-  } else {
-    cli::cli_abort(
-      "Data must be a matrix or an array for {.fn PersistenceCoordinates}.",
-      class = "phreng_error_bad_data"
-    )
-  }
+  dispatch_coupling(
+    object,
+    data,
+    class_double,
+    ...,
+    call = rlang::caller_env(2)
+  )
 }
 
 method(
   compute_persistence,
   list(PersistenceGrid, class_double)
 ) <- function(object, data, ...) {
-  rlang::check_dots_empty(call = rlang::caller_env(2))
-  check_packages(object)
-  res <- NULL
-  if (is.matrix(data) || is.array(data)) {
-    if (object@engine == "ripserr") {
-      if (object@sublevel) {
-        res <- ripserr::cubical(
-          data,
-          threshold = ifelse(is.na(object@max_scale),
-            max(dist(data)),
-            object@max_scale
-          )
-        )
-      } else {
-        res <- ripserr::cubical(
-          -data,
-          threshold = ifelse(is.na(object@max_scale),
-                             max(dist(data)),
-                             object@max_scale
-          )
-        )
-        res <- as.data.frame(res)
-        res <- transform(
-          res,
-          birth = -birth,
-          death = -death
-        )
-      }
-    } else if (object@engine == "TDA") {
-      res <- TDA::gridDiag(
-        FUNvalues = data,
-        library = ifelse(is.na(object@library), "GUDHI", object@library),
-        sublevel = object@sublevel,
-        maxdimension = object@max_dimension
-      )
-    }
-    res <- as_persistence(res)
-    res
-  } else {
-    cli::cli_abort(
-      "Data must be a matrix or an array for {.fn PersistenceGrid}.",
-      class = "phreng_error_bad_data"
-    )
-  }
+  dispatch_coupling(
+    object,
+    data,
+    class_double,
+    ...,
+    call = rlang::caller_env(2)
+  )
 }

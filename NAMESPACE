@@ -3,12 +3,10 @@
 export(PersistenceCoordinates)
 export(PersistenceDistances)
 export(PersistenceGrid)
-export(available_classes)
-export(available_engines)
-export(available_filtrations)
-export(available_inputs)
 export(compute_persistence)
-export(recommend_engine)
+export(couplings)
+export(registered_couplings)
+export(show_couplings)
 if (getRversion() < "4.3.0") importFrom("S7", "@")
 importFrom(S7,
   `method<-`,
@@ -22,4 +20,3 @@ importFrom(S7,
   new_property
 )
 importFrom(phutil,as_persistence)
-importFrom(stringr,str_detect)
