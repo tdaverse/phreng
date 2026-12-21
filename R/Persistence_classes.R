@@ -60,9 +60,7 @@ Persistence <- new_class(
   )
 )
 
-
-
-validate_engine_library <- function(self) {
+check_engine_library <- function(self) {
   if (identical(self@engine, "ripserr") && ! is.na(self@library)) {
     cli::format_inline(paste0(
       "{.arg library} is only supported with the {.val TDA} engine;",
@@ -110,7 +108,15 @@ PersistenceDistances <- new_class(
       library = library
     )
   },
-  validator = validate_engine_library
+  # validator = check_engine_library
+  validator = function(self) {
+    problems <- character()
+    engine_problem <- check_engine_library(self)
+    if (! is.null(engine_problem)) {
+      problems <- c(problems, engine_problem)
+    }
+    problems
+  }
 )
 
 #' @rdname Persistence_classes
@@ -145,7 +151,7 @@ PersistenceCoordinates <- new_class(
   },
   validator = function(self) {
     problems <- character()
-    problems <- c(problems, validate_engine_library(self))
+    problems <- c(problems, check_engine_library(self))
     problems <- c(problems, check_filtration_engine(self))
     if (identical(self@filtration, "alpha") && ! is.na(self@max_value)) {
       problems <- c(
@@ -203,7 +209,7 @@ PersistenceGrid <- new_class(
   },
   validator = function(self) {
     problems <- character()
-    problems <- c(problems, validate_engine_library(self))
+    problems <- c(problems, check_engine_library(self))
     problems <- c(problems, check_filtration_engine(self))
     if (! self@filtration %in% grid_filtrations) {
       problems <- c(
