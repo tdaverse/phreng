@@ -136,6 +136,7 @@ distance_metric_type <- new_property(
   default = "euclidean"
 )
 
+# TODO: Can the property be omitted but the logic retained?
 library_type <- new_property(
   class = class_character,
   validator = function(value) {
