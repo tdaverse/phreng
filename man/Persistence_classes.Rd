@@ -22,7 +22,8 @@ PersistenceCoordinates(
   library = NA_character_,
   max_dimension = 1,
   max_value = NA_real_,
-  filtration = "alpha"
+  filtration = "alpha",
+  distance_metric = "euclidean"
 )
 
 PersistenceGrid(
@@ -42,15 +43,16 @@ persistent features.}
 persistent homology is computed.}
 
 \item{engine}{Character; the back-end function or package used to compute
-persistent homology. Pass \code{NULL} to derive it from \code{filtration}:
-\code{"ripserr"} for Vietoris–Rips and cubical filtrations, \code{"TDA"} for alpha
-and triangulation filtrations.}
+persistent homology. Pass \code{NULL} to derive the default from \code{filtration}.}
 
 \item{library}{Character; C++ library used by the \link[TDA:TDA-package]{TDA}
 engine.}
 
 \item{filtration}{Character; the graded topological structure built on a data
 set, whose persistent homology to compute.}
+
+\item{distance_metric}{Character; (quasipseudo)metric used to compute
+pairwise distances from coordinate matrices. Passed to \code{\link[stats:dist]{stats::dist()}}.}
 
 \item{sublevel}{Logical; whether to compute persistent homology of a sublevel
 (default) or superlevel filtration.}
