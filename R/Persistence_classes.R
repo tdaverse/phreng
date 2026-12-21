@@ -71,6 +71,18 @@ validate_engine_library <- function(self) {
   }
 }
 
+check_filtration_engine <- function(self) {
+  recs <- filter_couplings(
+    category = spec_category(S7::S7_class(self)),
+    filtration = self@filtration
+  )
+  engines <- sort(unique(vapply(recs, `[[`, character(1), "engine")))
+  if (length(engines) == 0L || self@engine %in% engines) return(NULL)
+  cli::format_inline(
+    "{.val {self@filtration}} filtrations require one of {.val {engines}}, not {.val {self@engine}}."
+  )
+}
+
 #' @rdname Persistence_classes
 #' @export
 PersistenceDistances <- new_class(
@@ -133,18 +145,8 @@ PersistenceCoordinates <- new_class(
   },
   validator = function(self) {
     problems <- character()
-    engine_problem <- validate_engine_library(self)
-    if (! is.null(engine_problem)) {
-      problems <- c(problems, engine_problem)
-    }
-    if (identical(self@filtration, "alpha") &&
-      identical(self@engine, "ripserr")) {
-      # TODO: Consult the coupling registry and suggest compatible alternatives.
-      problems <- c(
-        problems,
-        cli::format_inline("Alpha complexes require the {.val TDA} engine.")
-      )
-    }
+    problems <- c(problems, validate_engine_library(self))
+    problems <- c(problems, check_filtration_engine(self))
     if (identical(self@filtration, "alpha") && ! is.na(self@max_value)) {
       problems <- c(
         problems,
@@ -201,10 +203,8 @@ PersistenceGrid <- new_class(
   },
   validator = function(self) {
     problems <- character()
-    engine_problem <- validate_engine_library(self)
-    if (! is.null(engine_problem)) {
-      problems <- c(problems, engine_problem)
-    }
+    problems <- c(problems, validate_engine_library(self))
+    problems <- c(problems, check_filtration_engine(self))
     if (! self@filtration %in% grid_filtrations) {
       problems <- c(
         problems,
@@ -212,26 +212,6 @@ PersistenceGrid <- new_class(
           "{.cls PersistenceGrid} objects",
           " require one of {.val {grid_filtrations}}."
         ))
-      )
-    }
-    if (identical(self@filtration, "cubical") &&
-      ! identical(self@engine, "ripserr")) {
-      # TODO: Consult the coupling registry and suggest compatible alternatives.
-      problems <- c(
-        problems,
-        cli::format_inline(
-          "Cubical filtrations require the {.val ripserr} engine."
-        )
-      )
-    }
-    if (identical(self@filtration, "triangulation") &&
-      ! identical(self@engine, "TDA")) {
-      # TODO: Consult the coupling registry and suggest compatible alternatives.
-      problems <- c(
-        problems,
-        cli::format_inline(
-          "Triangulation filtrations require the {.val TDA} engine."
-        )
       )
     }
     problems
