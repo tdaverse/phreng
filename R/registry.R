@@ -83,8 +83,6 @@ register_coupling(
   }
 )
 
-# TODO: Revise VR couplings to class 'double' to accept & use distance metric.
-
 register_coupling(
   spec_class = PersistenceCoordinates,
   data_class = S7::class_double,
