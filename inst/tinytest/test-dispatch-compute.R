@@ -14,10 +14,10 @@ expect_warning(
 )
 
 coords_spec <- PersistenceCoordinates(filtration = "vietoris_rips")
-expect_error(compute_persistence(coords_spec, as.double(1:5)), "matrix")
+expect_error(compute_persistence(coords_spec, 1:5), "method")
 
 grid_spec <- PersistenceGrid()
-expect_error(compute_persistence(grid_spec, as.double(1:5)), "matrix")
+expect_error(compute_persistence(grid_spec, 1:5), "method")
 
 # -- output structure ----------------------------------------------------------
 

@@ -347,20 +347,3 @@ format_coupling_tree <- function(records) {
   lines
 }
 
-validate_grid_data <- function(object, data) {
-  if (! (is.matrix(data) || is.array(data))) {
-    cli::cli_abort(
-      "Data must be a matrix or an array for {.fn PersistenceGrid}.",
-      class = "phreng_error_bad_data"
-    )
-  }
-}
-
-validate_coordinates_data <- function(object, data) {
-  if (! (is.matrix(data) || is.array(data))) {
-    cli::cli_abort(
-      "Data must be a matrix or an array for {.fn PersistenceCoordinates}.",
-      class = "phreng_error_bad_data"
-    )
-  }
-}

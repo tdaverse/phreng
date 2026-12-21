@@ -5,7 +5,7 @@
 all_keys <- couplings()
 expect_true(is.character(all_keys))
 expect_true(all(grepl("distances|coordinates|grid", all_keys)))
-expect_true(all(grepl("S3<dist>|<double>", all_keys)))
+expect_true(all(grepl("dist|matrix|array", all_keys)))
 expect_true(all(grepl(
   "vietoris_rips|cech|alpha|cubical|triangulation",
   all_keys
@@ -21,11 +21,11 @@ expect_error(couplings(category = 1), "must be a string or NULL")
 out <- capture.output(res <- show_couplings(category = "grid"))
 expect_equal(
   res,
-  c("grid|<double>|cubical|ripserr", "grid|<double>|triangulation|TDA")
+  c("grid|S3<array>|cubical|ripserr", "grid|S3<array>|triangulation|TDA")
 )
 expect_true(any(grepl("^grid$", out)))
 expect_true(any(grepl("cubical", out)))
-expect_true(any(grepl("ripserr\\(double\\)", out)))
+expect_true(any(grepl("ripserr\\(array\\)", out)))
 
 expect_equal(phreng:::format_coupling_tree(list()), "<no couplings>")
 

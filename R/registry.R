@@ -7,6 +7,10 @@ if_na_then <- function(x, y) {
 }
 
 class_dist <- new_S3_class("dist")
+class_array <- new_S3_class("array")
+class_matrix <- new_S3_class("matrix")
+
+implicit_dispatch_classes <- c("array", "matrix")
 
 register_coupling(
   spec_class = PersistenceDistances,
@@ -27,7 +31,7 @@ register_coupling(
 
 register_coupling(
   spec_class = PersistenceDistances,
-  data_class = S7::class_double,
+  data_class = class_matrix,
   filtration = "vietoris_rips",
   engine = "ripserr",
   recommended = TRUE,
@@ -65,7 +69,7 @@ register_coupling(
 
 register_coupling(
   spec_class = PersistenceDistances,
-  data_class = S7::class_double,
+  data_class = class_matrix,
   filtration = "vietoris_rips",
   engine = "TDA",
   recommended = FALSE,
@@ -85,10 +89,9 @@ register_coupling(
 
 register_coupling(
   spec_class = PersistenceCoordinates,
-  data_class = S7::class_double,
+  data_class = class_matrix,
   filtration = "vietoris_rips",
   engine = "ripserr",
-  validate = validate_coordinates_data,
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
     dist_data_call <- rlang::call2(
@@ -108,10 +111,9 @@ register_coupling(
 
 register_coupling(
   spec_class = PersistenceCoordinates,
-  data_class = S7::class_double,
+  data_class = class_matrix,
   filtration = "vietoris_rips",
   engine = "TDA",
-  validate = validate_coordinates_data,
   recommended = FALSE,
   make_call = function(object, data, data_expr = quote(data)) {
     dist_data_call <- rlang::call2(
@@ -134,10 +136,9 @@ register_coupling(
 
 register_coupling(
   spec_class = PersistenceCoordinates,
-  data_class = S7::class_double,
+  data_class = class_matrix,
   filtration = "alpha",
   engine = "TDA",
-  validate = validate_coordinates_data,
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
     fn <- if (NCOL(data) == 3L) {
@@ -157,10 +158,9 @@ register_coupling(
 
 register_coupling(
   spec_class = PersistenceGrid,
-  data_class = S7::class_double,
+  data_class = class_array,
   filtration = "cubical",
   engine = "ripserr",
-  validate = validate_grid_data,
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
     threshold <- if_na_then(object@max_value, max(dist(data)))
@@ -176,10 +176,9 @@ register_coupling(
 
 register_coupling(
   spec_class = PersistenceGrid,
-  data_class = S7::class_double,
+  data_class = class_array,
   filtration = "triangulation",
   engine = "TDA",
-  validate = validate_grid_data,
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
     library <- if_na_then(object@library, "GUDHI")

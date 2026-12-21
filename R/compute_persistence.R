@@ -1,6 +1,7 @@
 #' @include aaa.R
 #' @include Persistence_classes.R
 #' @include couplings.R
+#' @include registry.R
 #'
 #' @title Compute Persistent Homology by Dispatch
 #'
@@ -26,7 +27,10 @@
 #'       the type of mathematical object;
 #'       each has its own `Persistence` specification subclass
 #'     }
-#'     \item{class}{the S3 or S7 class of the data set, e.g. `"dist"`}
+#'     \item{class}{
+#'       the S3 or S7 class of the data set,
+#'       e.g. `"dist"`, `"matrix"`, `"array"`
+#'     }
 #'     \item{filtration}{
 #'       the graded topological structure built on the data set,
 #'       whose persistent homology is to be computed
@@ -43,7 +47,14 @@
 #' @return A [`persistence`][phutil::persistence] object.
 #'
 #' @export
-compute_persistence <- new_generic("compute_persistence", c("object", "data"))
+compute_persistence <- new_generic(
+  "compute_persistence",
+  c("object", "data"),
+  fun = function(object, data, ...) {
+    data <- explicit_dispatch_data(data)
+    S7::S7_dispatch()
+  }
+)
 
 lookup_coupling <- function(
     spec_class,
@@ -70,6 +81,17 @@ lookup_coupling <- function(
   }
 
   get(key, envir = .ph_couplings, inherits = FALSE)
+}
+
+# make implicit classes explicit for S7 dispatch
+explicit_dispatch_data <- function(data) {
+  if (! is.object(data)) {
+    data_classes <- class(data)
+    if (any(data_classes %in% implicit_dispatch_classes)) {
+      attr(data, "class") <- data_classes
+    }
+  }
+  data
 }
 
 dispatch_coupling <- function(
@@ -115,21 +137,8 @@ method(
 
 method(
   compute_persistence,
-  list(PersistenceDistances, class_double)
+  list(PersistenceDistances, class_matrix)
 ) <- function(object, data, ...) {
-  # TODO: Change method from 'double' to 'matrix'.
-  if (! is.matrix(data)) {
-    rlang::check_dots_empty(call = rlang::caller_env(2))
-    cli::cli_abort(
-      c(
-        paste0(
-          "Data must be a {.cls dist} object or a coordinate {.cls matrix}",
-          " for {.fn PersistenceDistances}."
-        )
-      ),
-      class = "phreng_error_bad_data"
-    )
-  }
   if (isSymmetric(data)) {
     cli::cli_warn(
       c(
@@ -141,7 +150,7 @@ method(
   dispatch_coupling(
     object,
     data,
-    class_double,
+    class_matrix,
     ...,
     call = rlang::caller_env(2)
   )
@@ -149,12 +158,12 @@ method(
 
 method(
   compute_persistence,
-  list(PersistenceCoordinates, class_double)
+  list(PersistenceCoordinates, class_matrix)
 ) <- function(object, data, ...) {
   dispatch_coupling(
     object,
     data,
-    class_double,
+    class_matrix,
     ...,
     call = rlang::caller_env(2)
   )
@@ -162,12 +171,12 @@ method(
 
 method(
   compute_persistence,
-  list(PersistenceGrid, class_double)
+  list(PersistenceGrid, class_array)
 ) <- function(object, data, ...) {
   dispatch_coupling(
     object,
     data,
-    class_double,
+    class_array,
     ...,
     call = rlang::caller_env(2)
   )
