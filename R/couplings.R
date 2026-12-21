@@ -1,7 +1,6 @@
 #' @include aaa.R
 #' @include properties.R
 #' @include Persistence_classes.R
-#' @include package_check.R
 
 #' @title Query Available Couplings for Persistent Homology Dispatch
 #'
