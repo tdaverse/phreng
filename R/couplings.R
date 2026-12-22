@@ -262,17 +262,18 @@ coupling_keys <- function(records) {
 }
 
 check_engine <- function(engine, call = rlang::caller_env()) {
-  if (! rlang::is_installed(engine)) {
+  pkg <- switch(engine, hclust = "stats", engine)
+  if (! rlang::is_installed(pkg)) {
     cli::cli_abort(
       c(
         paste0(
-          "The {.pkg {engine}} package is required",
+          "The {.pkg {pkg}} package is required",
           " to use the {.val {engine}} engine."
         ),
-        "i" = "Install it with {.run install.packages(\"{engine}\")}."
+        "i" = "Install it with {.run install.packages(\"{pkg}\")}."
       ),
       class = "phreng_error_missing_package",
-      package = engine,
+      package = pkg,
       call = call
     )
   }

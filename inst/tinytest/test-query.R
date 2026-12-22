@@ -7,10 +7,10 @@ expect_true(is.character(all_keys))
 expect_true(all(grepl("distances|coordinates|grid", all_keys)))
 expect_true(all(grepl("dist|matrix|array", all_keys)))
 expect_true(all(grepl(
-  "vietoris_rips|cech|alpha|cubical|triangulation",
+  "vietoris_rips|hierarchical_cluster|cech|alpha|cubical|triangulation",
   all_keys
 )))
-expect_true(all(grepl("ripserr|TDA|rgph", all_keys)))
+expect_true(all(grepl("ripserr|TDA|rgph|hclust", all_keys)))
 
 expect_equal(couplings(category = "phalse"), character(0))
 expect_error(couplings(category = 1), "must be a string or NULL")

@@ -14,7 +14,8 @@ PersistenceDistances(
   library = NA_character_,
   max_dimension = 1,
   max_value = NA_real_,
-  filtration = "vietoris_rips"
+  filtration = "vietoris_rips",
+  agglomeration = "complete"
 )
 
 PersistenceCoordinates(
@@ -23,7 +24,8 @@ PersistenceCoordinates(
   max_dimension = 1,
   max_value = NA_real_,
   filtration = "alpha",
-  distance_metric = "euclidean"
+  distance_metric = "euclidean",
+  agglomeration = "complete"
 )
 
 PersistenceGrid(
@@ -45,11 +47,14 @@ persistent homology is computed.}
 \item{engine}{Character; the back-end function or package used to compute
 persistent homology. Pass \code{NULL} to derive the default from \code{filtration}.}
 
-\item{library}{Character; C++ library used by the \link[TDA:TDA-package]{TDA}
-engine.}
+\item{library}{Character; C++ library used by \link[TDA:TDA-package]{TDA}
+engines.}
 
 \item{filtration}{Character; the graded topological structure built on a data
 set, whose persistent homology to compute.}
+
+\item{agglomeration}{Character; hierarchical clustering method passed to
+\code{\link[stats:hclust]{stats::hclust()}}.}
 
 \item{distance_metric}{Character; (quasipseudo)metric used to compute
 pairwise distances from coordinate matrices. Passed to \code{\link[stats:dist]{stats::dist()}}.}

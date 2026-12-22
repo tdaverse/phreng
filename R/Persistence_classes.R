@@ -46,8 +46,10 @@
 #'   pairwise distances from coordinate matrices. Passed to [stats::dist()].
 #' @param sublevel Logical; whether to compute persistent homology of a sublevel
 #'   (default) or superlevel filtration.
-#' @param library Character; C++ library used by the [TDA][TDA::TDA-package]
-#'   engine.
+#' @param library Character; C++ library used by [TDA][TDA::TDA-package]
+#'   engines.
+#' @param agglomeration Character; hierarchical clustering method passed to
+#'   [stats::hclust()].
 #'
 #' @return A `Persistence` object.
 #'
@@ -61,10 +63,10 @@ Persistence <- new_class(
 )
 
 check_engine_library <- function(self) {
-  if (identical(self@engine, "ripserr") && ! is.na(self@library)) {
+  if (! identical(self@engine, "TDA") && ! is.na(self@library)) {
     cli::format_inline(paste0(
       "{.arg library} is only supported with the {.val TDA} engine;",
-      " leave it as {.val NA} when using the {.val ripserr} engine."
+      " leave it as {.val NA} when using the {.val {self@engine}} engine."
     ))
   }
 }
@@ -89,14 +91,16 @@ PersistenceDistances <- new_class(
   properties = list(
     filtration = filtration_type_distances,
     engine = engine_type,
-    library = library_type
+    library = library_type,
+    agglomeration = agglomeration_type
   ),
   constructor = function(
     engine = NULL,
     library = NA_character_,
     max_dimension = 1,
     max_value = NA_real_,
-    filtration = "vietoris_rips"
+    filtration = "vietoris_rips",
+    agglomeration = "complete"
   ) {
     if (is.null(engine)) {
       engine <- default_engine(filtration, filtration_type_distances)
@@ -105,7 +109,8 @@ PersistenceDistances <- new_class(
       Persistence(max_dimension = max_dimension, max_value = max_value),
       filtration = filtration,
       engine = engine,
-      library = library
+      library = library,
+      agglomeration = agglomeration
     )
   },
   validator = function(self) {
@@ -127,7 +132,8 @@ PersistenceCoordinates <- new_class(
     filtration = filtration_type_coordinates,
     engine = engine_type,
     distance_metric = distance_metric_type,
-    library = library_type
+    library = library_type,
+    agglomeration = agglomeration_type
   ),
   constructor = function(
     engine = NULL,
@@ -135,7 +141,8 @@ PersistenceCoordinates <- new_class(
     max_dimension = 1,
     max_value = NA_real_,
     filtration = "alpha",
-    distance_metric = "euclidean"
+    distance_metric = "euclidean",
+    agglomeration = "complete"
   ) {
     if (is.null(engine)) {
       engine <- default_engine(filtration, filtration_type_coordinates)
@@ -145,7 +152,8 @@ PersistenceCoordinates <- new_class(
       distance_metric = distance_metric,
       filtration = filtration,
       engine = engine,
-      library = library
+      library = library,
+      agglomeration = agglomeration
     )
   },
   validator = function(self) {

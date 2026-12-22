@@ -44,6 +44,17 @@ coords <- matrix(
   byrow = TRUE
 )
 
+if (requireNamespace("phutil", quietly = TRUE)) {
+  spec <- PersistenceCoordinates(
+    filtration = "hierarchical_cluster",
+    engine = "hclust",
+    distance_metric = "manhattan",
+    agglomeration = "single"
+  )
+  out <- compute_persistence(spec, coords)
+  expect_inherits(out, "persistence")
+}
+
 if (requireNamespace("ripserr", quietly = TRUE)) {
   spec <- PersistenceCoordinates(
     filtration = "vietoris_rips",

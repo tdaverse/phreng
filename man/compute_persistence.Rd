@@ -36,7 +36,10 @@ the following variables:
 the type of mathematical object;
 each has its own \code{Persistence} specification subclass
 }
-\item{class}{the S3 or S7 class of the data set, e.g. \code{"dist"}, \code{"matrix"}, \code{"array"}}
+\item{class}{
+the S3 or S7 class of the data set,
+e.g. \code{"dist"}, \code{"matrix"}, \code{"array"}
+}
 \item{filtration}{
 the graded topological structure built on the data set,
 whose persistent homology is to be computed

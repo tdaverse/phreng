@@ -23,7 +23,8 @@ max_value_type <- new_property(
 # specification categories & filtration properties
 
 distances_filtrations <- c(
-  "vietoris_rips"
+  "vietoris_rips",
+  "hierarchical_cluster"
 )
 
 coordinates_filtrations <- c(
@@ -146,6 +147,29 @@ library_type <- new_property(
     }
   },
   default = NA_character_
+)
+
+agglomeration_methods <- c(
+  "ward.D",
+  "ward.D2",
+  "single",
+  "complete",
+  "average",
+  "mcquitty",
+  "median",
+  "centroid"
+)
+
+agglomeration_type <- new_property(
+  class = class_character,
+  validator = function(value) {
+    if (length(value) != 1L || ! (value %in% agglomeration_methods)) {
+      cli::format_inline(
+        "must be one of {.val {agglomeration_methods}}, not {.val {value}}."
+      )
+    }
+  },
+  default = "complete"
 )
 
 # additional parameter properties

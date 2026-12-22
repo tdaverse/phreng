@@ -28,6 +28,7 @@ expect_equal(dist_default@max_dimension, 1)
 expect_equal(dist_default@filtration, "vietoris_rips")
 expect_true(is.na(dist_default@max_value))
 expect_true(is.na(dist_default@library))
+expect_equal(dist_default@agglomeration, "complete")
 
 # default values for grid
 expect_equal(grid_default@engine, "ripserr")
@@ -61,6 +62,7 @@ expect_equal(dist_spec@filtration, "vietoris_rips")
 expect_equal(dist_spec@engine, "ripserr")
 expect_equal(dist_spec@max_dimension, 1)
 expect_equal(dist_spec@max_value, 2)
+expect_equal(dist_spec@agglomeration, "complete")
 
 grid_spec <- PersistenceGrid(
   filtration = "cubical",
@@ -145,6 +147,12 @@ expect_error(PersistenceGrid(sublevel = 1), "sublevel")
 
 # -- `default_engine()` --------------------------------------------------------
 
+expect_silent(
+  phreng:::default_engine(
+    "hierarchical_cluster",
+    phreng:::filtration_type_distances
+  )
+)
 expect_silent(
   phreng:::default_engine("vietoris_rips", phreng:::filtration_type_distances)
 )

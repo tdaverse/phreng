@@ -12,6 +12,39 @@ class_matrix <- new_S3_class("matrix")
 
 implicit_dispatch_classes <- c("array", "matrix")
 
+# distances
+
+register_coupling(
+  spec_class = PersistenceDistances,
+  data_class = class_dist,
+  filtration = "hierarchical_cluster",
+  engine = "hclust",
+  recommended = TRUE,
+  make_call = function(object, data, data_expr = quote(data)) {
+    rlang::call2(
+      quote(stats::hclust),
+      d = data_expr,
+      method = object@agglomeration
+    )
+  }
+)
+
+register_coupling(
+  spec_class = PersistenceDistances,
+  data_class = class_matrix,
+  filtration = "hierarchical_cluster",
+  engine = "hclust",
+  recommended = TRUE,
+  make_call = function(object, data, data_expr = quote(data)) {
+    dist_data_expr <- rlang::call2(quote(stats::as.dist), data_expr)
+    rlang::call2(
+      quote(stats::hclust),
+      d = dist_data_expr,
+      method = object@agglomeration
+    )
+  }
+)
+
 register_coupling(
   spec_class = PersistenceDistances,
   data_class = class_dist,
@@ -87,6 +120,28 @@ register_coupling(
   }
 )
 
+# coordinates
+
+register_coupling(
+  spec_class = PersistenceCoordinates,
+  data_class = class_matrix,
+  filtration = "hierarchical_cluster",
+  engine = "hclust",
+  recommended = TRUE,
+  make_call = function(object, data, data_expr = quote(data)) {
+    dist_data_expr <- rlang::call2(
+      stats::dist,
+      data_expr,
+      method = object@distance_metric
+    )
+    rlang::call2(
+      quote(stats::hclust),
+      d = dist_data_expr,
+      method = object@agglomeration
+    )
+  }
+)
+
 register_coupling(
   spec_class = PersistenceCoordinates,
   data_class = class_matrix,
@@ -94,7 +149,7 @@ register_coupling(
   engine = "ripserr",
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
-    dist_data_call <- rlang::call2(
+    dist_data_expr <- rlang::call2(
       stats::dist,
       data_expr,
       method = object@distance_metric
@@ -102,7 +157,7 @@ register_coupling(
     threshold <- if_na_then(object@max_value, max(dist(data)))
     rlang::call2(
       quote(ripserr::vietoris_rips),
-      dist_data_call,
+      dist_data_expr,
       max_dim = object@max_dimension,
       threshold = threshold
     )
@@ -116,7 +171,7 @@ register_coupling(
   engine = "TDA",
   recommended = FALSE,
   make_call = function(object, data, data_expr = quote(data)) {
-    dist_data_call <- rlang::call2(
+    dist_data_expr <- rlang::call2(
       stats::dist,
       data_expr,
       method = object@distance_metric
@@ -125,7 +180,7 @@ register_coupling(
     maxscale <- if_na_then(object@max_value, max(dist(data)))
     rlang::call2(
       quote(TDA::ripsDiag),
-      dist_data_call,
+      dist_data_expr,
       dist = "arbitrary",
       library = library,
       maxdimension = object@max_dimension,
@@ -155,6 +210,8 @@ register_coupling(
     )
   }
 )
+
+# grid
 
 register_coupling(
   spec_class = PersistenceGrid,

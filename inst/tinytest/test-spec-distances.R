@@ -19,7 +19,24 @@ expect_error(
   "filtration"
 )
 
+# -- agglomeration -------------------------------------------------------------
+
+expect_error(
+  PersistenceDistances(agglomeration = "unrecognized"),
+  "agglomeration"
+)
+
 # -- successful specification & computation ------------------------------------
+
+if (requireNamespace("phutil", quietly = TRUE)) {
+  spec <- PersistenceDistances(
+    filtration = "hierarchical_cluster",
+    engine = "hclust",
+    agglomeration = "single"
+  )
+  out <- compute_persistence(spec, eurodist)
+  expect_inherits(out, "persistence")
+}
 
 if (requireNamespace("ripserr", quietly = TRUE) &&
     requireNamespace("phutil", quietly = TRUE)) {
