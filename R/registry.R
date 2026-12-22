@@ -1,4 +1,3 @@
-#' @include aaa.R
 #' @include couplings.R
 #'
 

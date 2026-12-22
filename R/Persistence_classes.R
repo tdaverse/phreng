@@ -1,4 +1,3 @@
-#' @include aaa.R
 #' @include properties.R
 #'
 #' @title Specify Persistent Homology for Dispatch

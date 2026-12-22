@@ -1,6 +1,3 @@
-#' @include aaa.R
-#' @include Persistence_classes.R
-#' @include couplings.R
 #' @include registry.R
 #'
 #' @title Compute Persistent Homology by Dispatch

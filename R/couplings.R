@@ -1,7 +1,3 @@
-#' @include aaa.R
-#' @include properties.R
-#' @include Persistence_classes.R
-#'
 #' @title Query Available Couplings for Persistent Homology Dispatch
 #'
 #' @description Query available persistent homology computations, optionally for
