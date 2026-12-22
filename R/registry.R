@@ -9,6 +9,9 @@ if_na_then <- function(x, y) {
 class_dist <- new_S3_class("dist")
 class_array <- new_S3_class("array")
 class_matrix <- new_S3_class("matrix")
+class_igraph <- new_S3_class("igraph")
+class_network <- new_S3_class("network")
+class_reeb_graph <- new_S3_class("reeb_graph")
 
 implicit_dispatch_classes <- c("array", "matrix")
 
@@ -191,6 +194,59 @@ register_coupling(
       library = library,
       sublevel = object@sublevel,
       maxdimension = object@max_dimension
+    )
+  }
+)
+
+# weighted graphs
+
+register_coupling(
+  spec_class = PersistenceWeightedGraph,
+  data_class = class_igraph,
+  filtration = "lower_star",
+  engine = "rgph",
+  recommended = TRUE,
+  make_call = function(object, data, data_expr = quote(data)) {
+    rlang::call2(
+      quote(rgph::reeb_graph_persistence),
+      data_expr,
+      scale = "value",
+      sublevel = object@sublevel,
+      method = object@pairing
+    )
+  }
+)
+
+register_coupling(
+  spec_class = PersistenceWeightedGraph,
+  data_class = class_network,
+  filtration = "lower_star",
+  engine = "rgph",
+  recommended = TRUE,
+  make_call = function(object, data, data_expr = quote(data)) {
+    rlang::call2(
+      quote(rgph::reeb_graph_persistence),
+      data_expr,
+      scale = "value",
+      sublevel = object@sublevel,
+      method = object@pairing
+    )
+  }
+)
+
+register_coupling(
+  spec_class = PersistenceWeightedGraph,
+  data_class = class_reeb_graph,
+  filtration = "lower_star",
+  engine = "rgph",
+  recommended = TRUE,
+  make_call = function(object, data, data_expr = quote(data)) {
+    rlang::call2(
+      quote(rgph::reeb_graph_persistence),
+      data_expr,
+      scale = "value",
+      sublevel = object@sublevel,
+      method = object@pairing
     )
   }
 )

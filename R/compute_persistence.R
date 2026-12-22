@@ -9,7 +9,8 @@
 #'   homology engine based on persistence specification and data type.
 #'
 #' @param object Specification of class [`PersistenceDistances`],
-#'   [`PersistenceCoordinates`], or [`PersistenceGrid`].
+#'   [`PersistenceCoordinates`], [`PersistenceGrid`], or
+#'   [`PersistenceWeightedGraph`].
 #' @param data Data set (object) on which to compute persistent homology; must
 #'   be of a class compatible with the specification.
 #' @param ... reserved for future engine-specific arguments; currently must be
@@ -156,6 +157,45 @@ method(
     object,
     data,
     class_array,
+    ...,
+    call = rlang::caller_env(2)
+  )
+}
+
+method(
+  compute_persistence,
+  list(PersistenceWeightedGraph, class_igraph)
+) <- function(object, data, ...) {
+  dispatch_coupling(
+    object,
+    data,
+    class_igraph,
+    ...,
+    call = rlang::caller_env(2)
+  )
+}
+
+method(
+  compute_persistence,
+  list(PersistenceWeightedGraph, class_network)
+) <- function(object, data, ...) {
+  dispatch_coupling(
+    object,
+    data,
+    class_network,
+    ...,
+    call = rlang::caller_env(2)
+  )
+}
+
+method(
+  compute_persistence,
+  list(PersistenceWeightedGraph, class_reeb_graph)
+) <- function(object, data, ...) {
+  dispatch_coupling(
+    object,
+    data,
+    class_reeb_graph,
     ...,
     call = rlang::caller_env(2)
   )

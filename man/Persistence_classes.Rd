@@ -5,6 +5,7 @@
 \alias{PersistenceDistances}
 \alias{PersistenceCoordinates}
 \alias{PersistenceGrid}
+\alias{PersistenceWeightedGraph}
 \title{Specify Persistent Homology for Dispatch}
 \usage{
 Persistence(max_dimension = 1, max_value = NA_real_)
@@ -36,6 +37,15 @@ PersistenceGrid(
   filtration = "cubical",
   sublevel = TRUE
 )
+
+PersistenceWeightedGraph(
+  engine = NULL,
+  max_dimension = 1,
+  max_value = NA_real_,
+  filtration = "lower_star",
+  sublevel = TRUE,
+  pairing = "single_pass"
+)
 }
 \arguments{
 \item{max_dimension}{Numeric; the maximum dimension at which to compute
@@ -61,6 +71,9 @@ pairwise distances from coordinate matrices. Passed to \code{\link[stats:dist]{s
 
 \item{sublevel}{Logical; whether to compute persistent homology of a sublevel
 (default) or superlevel filtration.}
+
+\item{pairing}{Character; pairing method passed to
+\code{\link[rgph:reeb_graph_persistence]{rgph::reeb_graph_persistence()}}.}
 }
 \value{
 A \code{Persistence} object.
@@ -91,6 +104,11 @@ as encoded in \code{\link[base:matrix]{matrix}} objects.
 \item{grid}{
 values of a function over a regular lattice,
 as encoded in \code{\link[base:array]{array}} objects.
+}
+\item{weighted graphs}{
+node- or edge-weighted graphs,
+as encoded in \code{igraph}, \code{network}, or
+\code{\link[rgph:reeb_graph]{reeb_graph}} objects.
 }
 }
 Each category admits only certain filtrations and parameters, and each

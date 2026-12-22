@@ -23,6 +23,7 @@ Imports:
 Suggests:
     TDA,
     ripserr (>= 1.0.0),
+    rgph,
     knitr,
     rmarkdown,
     tinytest

@@ -8,7 +8,8 @@ compute_persistence(object, data, ...)
 }
 \arguments{
 \item{object}{Specification of class \code{\link{PersistenceDistances}},
-\code{\link{PersistenceCoordinates}}, or \code{\link{PersistenceGrid}}.}
+\code{\link{PersistenceCoordinates}}, \code{\link{PersistenceGrid}}, or
+\code{\link{PersistenceWeightedGraph}}.}
 
 \item{data}{Data set (object) on which to compute persistent homology; must
 be of a class compatible with the specification.}

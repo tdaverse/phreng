@@ -38,6 +38,10 @@ grid_filtrations <- c(
   "triangulation"
 )
 
+weighted_graph_filtrations <- c(
+  "lower_star"
+)
+
 filtration_type_distances <- new_property(
   class = class_character,
   validator = function(value) {
@@ -87,6 +91,24 @@ filtration_type_grid <- new_property(
   },
 
   default = "cubical"
+)
+
+filtration_type_weighted_graph <- new_property(
+  class = class_character,
+  validator = function(value) {
+    if (! rlang::is_string(value) || ! value %in% weighted_graph_filtrations) {
+      cli::format_inline(paste0(
+        "must be one of {.val {weighted_graph_filtrations}},",
+        " not {.val {value}}."
+      ))
+    }
+  },
+  setter = function(self, value) {
+    self@filtration <- value
+    self
+  },
+
+  default = "lower_star"
 )
 
 # engine & other implementation properties
@@ -182,4 +204,17 @@ sublevel_type <- new_property(
     }
   },
   default = TRUE
+)
+
+pairing_type <- new_property(
+  class = class_character,
+  validator = function(value) {
+    pairings <- c("single_pass", "multi_pass")
+    if (! rlang::is_string(value) || ! value %in% pairings) {
+      cli::format_inline(
+        "must be one of {.val {pairings}}, not {.val {value}}."
+      )
+    }
+  },
+  default = "single_pass"
 )

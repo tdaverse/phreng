@@ -4,10 +4,10 @@
 
 all_keys <- couplings()
 expect_true(is.character(all_keys))
-expect_true(all(grepl("distances|coordinates|grid", all_keys)))
-expect_true(all(grepl("dist|matrix|array", all_keys)))
+expect_true(all(grepl("distances|coordinates|grid|weightedgraph", all_keys)))
+expect_true(all(grepl("dist|matrix|array|igraph|network|reeb_graph", all_keys)))
 expect_true(all(grepl(
-  "vietoris_rips|hierarchical_cluster|cech|alpha|cubical|triangulation",
+  "vietoris_rips|hierarchical_cluster|cech|alpha|cubical|triangulation|lower_star",
   all_keys
 )))
 expect_true(all(grepl("ripserr|TDA|rgph|hclust", all_keys)))

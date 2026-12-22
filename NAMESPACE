@@ -3,6 +3,7 @@
 export(PersistenceCoordinates)
 export(PersistenceDistances)
 export(PersistenceGrid)
+export(PersistenceWeightedGraph)
 export(compute_persistence)
 export(couplings)
 export(registered_couplings)

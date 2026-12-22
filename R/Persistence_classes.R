@@ -28,6 +28,11 @@
 #'       values of a function over a regular lattice,
 #'       as encoded in [`array`][base::array] objects.
 #'     }
+#'     \item{weighted graphs}{
+#'       node- or edge-weighted graphs,
+#'       as encoded in `igraph`, `network`, or
+#'       [`reeb_graph`][rgph::reeb_graph] objects.
+#'     }
 #'   }
 #'   Each category admits only certain filtrations and parameters, and each
 #'   implementation of a given filtration accepts only certain input data
@@ -50,6 +55,8 @@
 #'   engines.
 #' @param agglomeration Character; hierarchical clustering method passed to
 #'   [stats::hclust()].
+#' @param pairing Character; pairing method passed to
+#'   [rgph::reeb_graph_persistence()].
 #'
 #' @return A `Persistence` object.
 #'
@@ -78,9 +85,10 @@ check_filtration_engine <- function(self) {
   )
   engines <- sort(unique(vapply(recs, `[[`, character(1), "engine")))
   if (length(engines) == 0L || self@engine %in% engines) return(NULL)
-  cli::format_inline(
-    "{.val {self@filtration}} filtrations require one of {.val {engines}}, not {.val {self@engine}}."
-  )
+  cli::format_inline(paste0(
+    "{.val {self@filtration}} filtrations require one of {.val {engines}},",
+    " not {.val {self@engine}}."
+  ))
 }
 
 #' @rdname Persistence_classes
@@ -218,15 +226,43 @@ PersistenceGrid <- new_class(
     problems <- character()
     problems <- c(problems, check_engine_library(self))
     problems <- c(problems, check_filtration_engine(self))
-    if (! self@filtration %in% grid_filtrations) {
-      problems <- c(
-        problems,
-        cli::format_inline(paste0(
-          "{.cls PersistenceGrid} objects",
-          " require one of {.val {grid_filtrations}}."
-        ))
-      )
+    problems
+  }
+)
+
+#' @rdname Persistence_classes
+#' @export
+PersistenceWeightedGraph <- new_class(
+  "PersistenceWeightedGraph",
+  parent = Persistence,
+  properties = list(
+    filtration = filtration_type_weighted_graph,
+    engine = engine_type,
+    sublevel = sublevel_type,
+    pairing = pairing_type
+  ),
+  constructor = function(
+    engine = NULL,
+    max_dimension = 1,
+    max_value = NA_real_,
+    filtration = "lower_star",
+    sublevel = TRUE,
+    pairing = "single_pass"
+  ) {
+    if (is.null(engine)) {
+      engine <- default_engine(filtration, filtration_type_weighted_graph)
     }
+    S7::new_object(
+      Persistence(max_dimension = max_dimension, max_value = max_value),
+      filtration = filtration,
+      engine = engine,
+      sublevel = sublevel,
+      pairing = pairing
+    )
+  },
+  validator = function(self) {
+    problems <- character()
+    problems <- c(problems, check_filtration_engine(self))
     problems
   }
 )
