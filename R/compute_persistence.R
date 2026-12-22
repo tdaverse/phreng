@@ -137,27 +137,6 @@ method(
 
 method(
   compute_persistence,
-  list(PersistenceDistances, class_matrix)
-) <- function(object, data, ...) {
-  if (isSymmetric(data)) {
-    cli::cli_warn(
-      c(
-        "{.arg data} was passed a symmetric matrix.",
-        "i" = "Pass {.cls dist} objects directly, not through {.fn as.matrix}."
-      )
-    )
-  }
-  dispatch_coupling(
-    object,
-    data,
-    class_matrix,
-    ...,
-    call = rlang::caller_env(2)
-  )
-}
-
-method(
-  compute_persistence,
   list(PersistenceCoordinates, class_matrix)
 ) <- function(object, data, ...) {
   dispatch_coupling(

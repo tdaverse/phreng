@@ -2,17 +2,6 @@
 
 # -- dispatch guards -----------------------------------------------------------
 
-spec <- PersistenceDistances(
-  filtration = "vietoris_rips",
-  engine = "ripserr",
-  max_dimension = 1,
-  max_value = 2
-)
-expect_warning(
-  compute_persistence(spec, as.matrix(eurodist)),
-  "as.matrix"
-)
-
 coords_spec <- PersistenceCoordinates(filtration = "vietoris_rips")
 expect_error(compute_persistence(coords_spec, 1:5), "method")
 
