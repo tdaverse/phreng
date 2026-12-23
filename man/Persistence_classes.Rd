@@ -8,34 +8,32 @@
 \alias{PersistenceWeightedGraph}
 \title{Specify Persistent Homology for Dispatch}
 \usage{
-Persistence(max_dimension = 1, max_value = NA_real_)
+Persistence(max_dimension = 1, max_value = NA_real_, engine_args = list())
 
 PersistenceDistances(
   engine = NULL,
-  library = NA_character_,
   max_dimension = 1,
   max_value = NA_real_,
   filtration = "vietoris_rips",
-  agglomeration = "complete"
+  engine_args = list()
 )
 
 PersistenceCoordinates(
   engine = NULL,
-  library = NA_character_,
   max_dimension = 1,
   max_value = NA_real_,
   filtration = "alpha",
   distance_metric = "euclidean",
-  agglomeration = "complete"
+  engine_args = list()
 )
 
 PersistenceGrid(
   engine = NULL,
-  library = NA_character_,
   max_dimension = 1,
   max_value = NA_real_,
   filtration = "cubical",
-  sublevel = TRUE
+  sublevel = TRUE,
+  engine_args = list()
 )
 
 PersistenceWeightedGraph(
@@ -44,7 +42,7 @@ PersistenceWeightedGraph(
   max_value = NA_real_,
   filtration = "lower_star",
   sublevel = TRUE,
-  pairing = "single_pass"
+  engine_args = list()
 )
 }
 \arguments{
@@ -54,26 +52,20 @@ persistent features.}
 \item{max_value}{Numeric; the value at which to bound the filtration whose
 persistent homology is computed.}
 
+\item{engine_args}{Named list of additional arguments passed verbatim to the
+engine.}
+
 \item{engine}{Character; the back-end function or package used to compute
 persistent homology. Pass \code{NULL} to derive the default from \code{filtration}.}
 
-\item{library}{Character; C++ library used by \link[TDA:TDA-package]{TDA}
-engines.}
-
 \item{filtration}{Character; the graded topological structure built on a data
 set, whose persistent homology to compute.}
-
-\item{agglomeration}{Character; hierarchical clustering method passed to
-\code{\link[stats:hclust]{stats::hclust()}}.}
 
 \item{distance_metric}{Character; (quasipseudo)metric used to compute
 pairwise distances from coordinate matrices. Passed to \code{\link[stats:dist]{stats::dist()}}.}
 
 \item{sublevel}{Logical; whether to compute persistent homology of a sublevel
 (default) or superlevel filtration.}
-
-\item{pairing}{Character; pairing method passed to
-\code{\link[rgph:reeb_graph_persistence]{rgph::reeb_graph_persistence()}}.}
 }
 \value{
 A \code{Persistence} object.
@@ -84,9 +76,10 @@ and engines to compute persistent homology on categories of mathematical
 objects.
 }
 \details{
-\code{Persistence} is a parent S7 class with 2 properties: the maximum
+\code{Persistence} is a parent S7 class with 3 properties: the maximum
 dimension and the maximum value, which bound filtrations and reduce
-run-time. The \verb{Persistence*} subclasses provide the additional parameters
+run-time, and a list for engine-specific arguments.
+The \verb{Persistence*} subclasses provide the additional parameters
 needed to specify persistent homology calculations. These specifications
 serve to flag incompatibilities before deployment and can be reused on
 multiple data sets.

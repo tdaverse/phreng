@@ -2,7 +2,6 @@
 
 # -- filtration constraints ----------------------------------------------------
 
-expect_error(PersistenceWeightedGraph(pairing = "phony"), "pairing")
 expect_error(PersistenceWeightedGraph(sublevel = NA), "sublevel")
 
 # -- successful specification & computation ------------------------------------
@@ -16,7 +15,14 @@ if (requireNamespace("rgph", quietly = TRUE)) {
   expect_equal(attr(out, "phreng_call")[[1L]], quote(rgph::reeb_graph_persistence))
   expect_equal(attr(out, "phreng_call")$scale, "value")
   expect_equal(attr(out, "phreng_call")$sublevel, TRUE)
-  expect_equal(attr(out, "phreng_call")$method, "single_pass")
+  expect_null(attr(out, "phreng_call")$method)
   expect_equal(nrow(phutil::get_pairs(out, dimension = 0)), 4L)
   expect_equal(nrow(phutil::get_pairs(out, dimension = 1)), 4L)
+
+  out <- compute_persistence(
+    PersistenceWeightedGraph(engine_args = list(method = "single_pass")),
+    rg
+  )
+  expect_inherits(out, "persistence")
+  expect_equal(attr(out, "phreng_call")$method, "single_pass")
 }

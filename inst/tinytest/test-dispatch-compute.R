@@ -48,6 +48,58 @@ if (requireNamespace("ripserr", quietly = TRUE)) {
   expect_true(is.call(attr(out_g, "phreng_call")))
 }
 
+# -- engine arguments ----------------------------------------------------------
+
+if (requireNamespace("TDA", quietly = TRUE)) {
+  spec_args <- PersistenceCoordinates(
+    filtration = "vietoris_rips",
+    engine = "TDA",
+    engine_args = list(library = "GUDHI", printProgress = FALSE)
+  )
+  out_args <- compute_persistence(spec_args, coords)
+  expect_inherits(out_args, "persistence")
+  expect_equal(attr(out_args, "phreng_call")$library, "GUDHI")
+  expect_equal(attr(out_args, "phreng_call")$printProgress, FALSE)
+  expect_equal(attr(out_args, "phreng_call")$maxdimension, 1)
+
+  spec_collide <- PersistenceCoordinates(
+    filtration = "vietoris_rips",
+    engine = "TDA",
+    engine_args = list(maxdimension = 9)
+  )
+  expect_error(
+    compute_persistence(spec_collide, coords),
+    class = "phreng_error_engine_args_collision"
+  )
+
+  # TDA ripsDiag + arbitrary dist bug workaround
+  spec_bug_fix <- PersistenceCoordinates(
+    filtration = "vietoris_rips",
+    engine = "TDA",
+    max_dimension = 2
+  )
+  expect_silent(out_bug_fix <- compute_persistence(spec_bug_fix, coords))
+  expect_equal(attr(out_bug_fix, "phreng_call")$library, "Dionysus")
+
+  spec_bug_force <- PersistenceCoordinates(
+    filtration = "vietoris_rips",
+    engine = "TDA",
+    max_dimension = 2,
+    engine_args = list(library = "GUDHI")
+  )
+  expect_error(compute_persistence(spec_bug_force, coords), "bug")
+}
+
+expect_error(PersistenceDistances(engine_args = NULL), "list")
+expect_error(
+  PersistenceDistances(engine_args = list(library = "GUDHI", library = "PHAT")),
+  "names"
+)
+expect_error(
+  compute_persistence(coords_spec, coords, library = "GUDHI"),
+  "must be empty"
+)
+
 # -- no-coupling error ---------------------------------------------------------
 
 expect_error(

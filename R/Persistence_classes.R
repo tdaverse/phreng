@@ -6,9 +6,10 @@
 #'   and engines to compute persistent homology on categories of mathematical
 #'   objects.
 #'
-#' @details `Persistence` is a parent S7 class with 2 properties: the maximum
+#' @details `Persistence` is a parent S7 class with 3 properties: the maximum
 #'   dimension and the maximum value, which bound filtrations and reduce
-#'   run-time. The `Persistence*` subclasses provide the additional parameters
+#'   run-time, and a list for engine-specific arguments.
+#'   The `Persistence*` subclasses provide the additional parameters
 #'   needed to specify persistent homology calculations. These specifications
 #'   serve to flag incompatibilities before deployment and can be reused on
 #'   multiple data sets.
@@ -50,12 +51,8 @@
 #'   pairwise distances from coordinate matrices. Passed to [stats::dist()].
 #' @param sublevel Logical; whether to compute persistent homology of a sublevel
 #'   (default) or superlevel filtration.
-#' @param library Character; C++ library used by [TDA][TDA::TDA-package]
-#'   engines.
-#' @param agglomeration Character; hierarchical clustering method passed to
-#'   [stats::hclust()].
-#' @param pairing Character; pairing method passed to
-#'   [rgph::reeb_graph_persistence()].
+#' @param engine_args Named list of additional arguments passed verbatim to the
+#'   engine.
 #'
 #' @return A `Persistence` object.
 #'
@@ -64,18 +61,10 @@ Persistence <- new_class(
   "Persistence",
   properties = list(
     max_dimension = max_dimension_type,
-    max_value = max_value_type
+    max_value = max_value_type,
+    engine_args = engine_args_type
   )
 )
-
-check_engine_library <- function(self) {
-  if (! identical(self@engine, "TDA") && ! is.na(self@library)) {
-    cli::format_inline(paste0(
-      "{.arg library} is only supported with the {.val TDA} engine;",
-      " leave it as {.val NA} when using the {.val {self@engine}} engine."
-    ))
-  }
-}
 
 check_filtration_engine <- function(self) {
   recs <- filter_couplings(
@@ -97,36 +86,27 @@ PersistenceDistances <- new_class(
   parent = Persistence,
   properties = list(
     filtration = filtration_type_distances,
-    engine = engine_type,
-    library = library_type,
-    agglomeration = agglomeration_type
+    engine = engine_type
   ),
   constructor = function(
     engine = NULL,
-    library = NA_character_,
     max_dimension = 1,
     max_value = NA_real_,
     filtration = "vietoris_rips",
-    agglomeration = "complete"
+    engine_args = list()
   ) {
     if (is.null(engine)) {
       engine <- default_engine(filtration, filtration_type_distances)
     }
     S7::new_object(
-      Persistence(max_dimension = max_dimension, max_value = max_value),
+      Persistence(
+        max_dimension = max_dimension,
+        max_value = max_value,
+        engine_args = engine_args
+      ),
       filtration = filtration,
-      engine = engine,
-      library = library,
-      agglomeration = agglomeration
+      engine = engine
     )
-  },
-  validator = function(self) {
-    problems <- character()
-    engine_problem <- check_engine_library(self)
-    if (! is.null(engine_problem)) {
-      problems <- c(problems, engine_problem)
-    }
-    problems
   }
 )
 
@@ -138,34 +118,32 @@ PersistenceCoordinates <- new_class(
   properties = list(
     filtration = filtration_type_coordinates,
     engine = engine_type,
-    distance_metric = distance_metric_type,
-    library = library_type,
-    agglomeration = agglomeration_type
+    distance_metric = distance_metric_type
   ),
   constructor = function(
     engine = NULL,
-    library = NA_character_,
     max_dimension = 1,
     max_value = NA_real_,
     filtration = "alpha",
     distance_metric = "euclidean",
-    agglomeration = "complete"
+    engine_args = list()
   ) {
     if (is.null(engine)) {
       engine <- default_engine(filtration, filtration_type_coordinates)
     }
     S7::new_object(
-      Persistence(max_dimension = max_dimension, max_value = max_value),
+      Persistence(
+        max_dimension = max_dimension,
+        max_value = max_value,
+        engine_args = engine_args
+      ),
       distance_metric = distance_metric,
       filtration = filtration,
-      engine = engine,
-      library = library,
-      agglomeration = agglomeration
+      engine = engine
     )
   },
   validator = function(self) {
     problems <- character()
-    problems <- c(problems, check_engine_library(self))
     problems <- c(problems, check_filtration_engine(self))
     if (identical(self@filtration, "alpha") && ! is.na(self@max_value)) {
       problems <- c(
@@ -199,31 +177,32 @@ PersistenceGrid <- new_class(
   properties = list(
     filtration = filtration_type_grid,
     engine = engine_type,
-    library = library_type,
     sublevel = sublevel_type
   ),
   constructor = function(
     engine = NULL,
-    library = NA_character_,
     max_dimension = 1,
     max_value = NA_real_,
     filtration = "cubical",
-    sublevel = TRUE
+    sublevel = TRUE,
+    engine_args = list()
   ) {
     if (is.null(engine)) {
       engine <- default_engine(filtration, filtration_type_grid)
     }
     S7::new_object(
-      Persistence(max_dimension = max_dimension, max_value = max_value),
+      Persistence(
+        max_dimension = max_dimension,
+        max_value = max_value,
+        engine_args = engine_args
+      ),
       filtration = filtration,
       engine = engine,
-      library = library,
       sublevel = sublevel
     )
   },
   validator = function(self) {
     problems <- character()
-    problems <- c(problems, check_engine_library(self))
     problems <- c(problems, check_filtration_engine(self))
     problems
   }
@@ -237,8 +216,7 @@ PersistenceWeightedGraph <- new_class(
   properties = list(
     filtration = filtration_type_weighted_graph,
     engine = engine_type,
-    sublevel = sublevel_type,
-    pairing = pairing_type
+    sublevel = sublevel_type
   ),
   constructor = function(
     engine = NULL,
@@ -246,22 +224,20 @@ PersistenceWeightedGraph <- new_class(
     max_value = NA_real_,
     filtration = "lower_star",
     sublevel = TRUE,
-    pairing = "single_pass"
+    engine_args = list()
   ) {
     if (is.null(engine)) {
       engine <- default_engine(filtration, filtration_type_weighted_graph)
     }
     S7::new_object(
-      Persistence(max_dimension = max_dimension, max_value = max_value),
+      Persistence(
+        max_dimension = max_dimension,
+        max_value = max_value,
+        engine_args = engine_args
+      ),
       filtration = filtration,
       engine = engine,
-      sublevel = sublevel,
-      pairing = pairing
+      sublevel = sublevel
     )
-  },
-  validator = function(self) {
-    problems <- character()
-    problems <- c(problems, check_filtration_engine(self))
-    problems
   }
 )

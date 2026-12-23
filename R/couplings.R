@@ -120,6 +120,7 @@ register_coupling <- function(
   engine,
   validate = NULL,
   recommended,
+  engine_default = NULL,
   make_call
 ) {
   spec_class <- S7::as_class(spec_class)
@@ -136,6 +137,9 @@ register_coupling <- function(
   }
   if (! rlang::is_bool(recommended)) {
     cli::cli_abort("{.arg recommended} must be TRUE or FALSE.")
+  }
+  if (! is.null(engine_default) && ! is.function(engine_default)) {
+    cli::cli_abort("{.arg engine_default} must be a function or NULL.")
   }
   if (! is.function(make_call)) {
     cli::cli_abort("{.arg make_call} must be a function.")
@@ -179,6 +183,7 @@ register_coupling <- function(
     engine = engine,
     validate = validate,
     recommended = recommended,
+    engine_default = engine_default,
     make_call = make_call
   )
   assign(key, coupling, envir = .ph_couplings)

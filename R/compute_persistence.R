@@ -40,7 +40,9 @@
 #'   }
 #'   Double dispatch on the specification category and data class hard-gate
 #'   inputs to compatible pairings. An internal helper then seeks a coupling
-#'   with the specified filtration and engine.
+#'   with the specified filtration and engine. Engine arguments are appended
+#'   verbatim to the engine call and must not collide with specification
+#'   arguments.
 #'
 #' @return A [`persistence`][phutil::persistence] object.
 #'
@@ -112,6 +114,34 @@ dispatch_coupling <- function(
     coupling$validate(object, data)
   }
   ph_call <- coupling$make_call(object, data, data_expr = quote(data))
+
+  extras <- object@engine_args
+  if (is.null(extras)) extras <- list()
+
+  # TDA `library` bug
+  defaults <- if (is.function(coupling$engine_default)) {
+    coupling$engine_default(object, data)
+  } else {
+    list()
+  }
+  if (is.null(defaults)) defaults <- list()
+  merged <- utils::modifyList(as.list(defaults), as.list(extras))
+
+  mapped <- names(ph_call)
+  mapped <- mapped[nzchar(mapped)]
+  collisions <- intersect(names(merged), mapped)
+  if (length(collisions) > 0L) {
+    cli::cli_abort(
+      c(
+        "Engine argument(s) collide with spec-mapped arguments.",
+        "x" = "Conflicting names: {.val {collisions}}."
+      ),
+      class = "phreng_error_engine_args_collision",
+      call = call
+    )
+  }
+  ph_call <- rlang::call_modify(ph_call, !!! merged)
+
   res <- rlang::eval_tidy(ph_call, env = rlang::current_env())
   # FIXME: Remove this line once `as_persistence()` accommodates missing values.
   res[is.na(res)] <- Inf

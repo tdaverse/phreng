@@ -65,7 +65,7 @@ spec2 <- PersistenceCoordinates(
 )
 ```
 
-These specifications declare which R package implementation, called the *engine*, will be used to compute the persistence. They also declare which filtration the engine will use (and will err if the engine does not support the filtration). The user can specify other options, such as the maximum value of the filtration or which TDA package library to use.
+These specifications declare which R package implementation, called the *engine*, will be used to compute the persistence. They also declare which filtration the engine will use (and will err if the engine does not support the filtration). The user can specify other general options, such as the maximum value of the filtration using the shared argument `max_value`, or pass engine-specific arguments.
 
 The second function, `compute_persistence()`, takes the specification as its first argument and the data for which you are computing persistence as its second argument. The data set `noisy_circle_points` from the phutil package will be used as example coordinate data:
 

@@ -52,5 +52,7 @@ e.g. \code{"TDA"}
 }
 Double dispatch on the specification category and data class hard-gate
 inputs to compatible pairings. An internal helper then seeks a coupling
-with the specified filtration and engine.
+with the specified filtration and engine. Engine arguments are appended
+verbatim to the engine call and must not collide with specification
+arguments.
 }

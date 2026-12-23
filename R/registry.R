@@ -25,8 +25,7 @@ register_coupling(
   make_call = function(object, data, data_expr = quote(data)) {
     rlang::call2(
       quote(stats::hclust),
-      d = data_expr,
-      method = object@agglomeration
+      d = data_expr
     )
   }
 )
@@ -54,13 +53,14 @@ register_coupling(
   filtration = "vietoris_rips",
   engine = "TDA",
   recommended = FALSE,
+  engine_default = function(object, data) {
+    if (object@max_dimension > 1L) list(library = "Dionysus") else list()
+  },
   make_call = function(object, data, data_expr = quote(data)) {
-    library <- if_na_then(object@library, "Dionysus")
     maxscale <- if_na_then(object@max_value, max(data))
     rlang::call2(
       quote(TDA::ripsDiag),
       data_expr,
-      library = library,
       maxdimension = object@max_dimension,
       dist = "arbitrary",
       maxscale = maxscale
@@ -84,8 +84,7 @@ register_coupling(
     )
     rlang::call2(
       quote(stats::hclust),
-      d = dist_data_expr,
-      method = object@agglomeration
+      d = dist_data_expr
     )
   }
 )
@@ -118,19 +117,20 @@ register_coupling(
   filtration = "vietoris_rips",
   engine = "TDA",
   recommended = FALSE,
+  engine_default = function(object, data) {
+    if (object@max_dimension > 1L) list(library = "Dionysus") else list()
+  },
   make_call = function(object, data, data_expr = quote(data)) {
     dist_data_expr <- rlang::call2(
       stats::dist,
       data_expr,
       method = object@distance_metric
     )
-    library <- if_na_then(object@library, "Dionysus")
     maxscale <- if_na_then(object@max_value, max(dist(data)))
     rlang::call2(
       quote(TDA::ripsDiag),
       dist_data_expr,
       dist = "arbitrary",
-      library = library,
       maxdimension = object@max_dimension,
       maxscale = maxscale
     )
@@ -149,11 +149,9 @@ register_coupling(
     } else {
       quote(TDA::alphaComplexDiag)
     }
-    library <- if_na_then(object@library, "GUDHI")
     rlang::call2(
       fn,
       data_expr,
-      library = library,
       maxdimension = object@max_dimension
     )
   }
@@ -186,11 +184,9 @@ register_coupling(
   engine = "TDA",
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
-    library <- if_na_then(object@library, "GUDHI")
     rlang::call2(
       quote(TDA::gridDiag),
       FUNvalues = data_expr,
-      library = library,
       sublevel = object@sublevel,
       maxdimension = object@max_dimension
     )
@@ -210,8 +206,7 @@ register_coupling(
       quote(rgph::reeb_graph_persistence),
       data_expr,
       scale = "value",
-      sublevel = object@sublevel,
-      method = object@pairing
+      sublevel = object@sublevel
     )
   }
 )
@@ -227,8 +222,7 @@ register_coupling(
       quote(rgph::reeb_graph_persistence),
       data_expr,
       scale = "value",
-      sublevel = object@sublevel,
-      method = object@pairing
+      sublevel = object@sublevel
     )
   }
 )
@@ -244,8 +238,7 @@ register_coupling(
       quote(rgph::reeb_graph_persistence),
       data_expr,
       scale = "value",
-      sublevel = object@sublevel,
-      method = object@pairing
+      sublevel = object@sublevel
     )
   }
 )

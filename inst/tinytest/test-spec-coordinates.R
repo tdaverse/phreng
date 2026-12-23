@@ -49,10 +49,11 @@ if (requireNamespace("phutil", quietly = TRUE)) {
     filtration = "hierarchical_cluster",
     engine = "hclust",
     distance_metric = "manhattan",
-    agglomeration = "single"
+    engine_args = list(method = "single")
   )
   out <- compute_persistence(spec, coords)
   expect_inherits(out, "persistence")
+  expect_equal(attr(out, "phreng_call")$method, "single")
 }
 
 if (requireNamespace("ripserr", quietly = TRUE)) {

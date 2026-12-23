@@ -16,6 +16,9 @@ class_double
 #' @importFrom S7 new_class
 #' @export
 new_class
+#' @importFrom S7 class_list
+#' @export
+class_list
 #' @importFrom S7 class_logical
 #' @export
 class_logical

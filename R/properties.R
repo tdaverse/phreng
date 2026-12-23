@@ -132,6 +132,34 @@ engine_type <- new_property(
   default = "TDA"
 )
 
+engine_args_type <- new_property(
+  class = class_list,
+  default = quote(list()),
+  validator = function(value) {
+    if (! is.list(value)) {
+      return(cli::format_inline(
+        "must be a named list, not {.obj_type_friendly {value}}."
+      ))
+    }
+    nms <- names(value)
+    if (
+      length(value) > 0L &&
+      (is.null(nms) || anyNA(nms) || any(! nzchar(nms)))
+    ) {
+      return(cli::format_inline(
+        "must be a list with non-empty names."
+      ))
+    }
+    if (anyDuplicated(nms) > 0L) {
+      dups <- unique(nms[duplicated(nms)])
+      return(cli::format_inline(
+        "must not have duplicate names: {.val {dups}}."
+      ))
+    }
+    NULL
+  }
+)
+
 # TODO: Support {proxy} metrics.
 distance_metrics <- c(
   "euclidean",
@@ -154,48 +182,10 @@ distance_metric_type <- new_property(
   default = "euclidean"
 )
 
-TDA_libraries <- c("GUDHI", "PHAT", "Dionysus")
-
-library_type <- new_property(
-  class = class_character,
-  validator = function(value) {
-    valid_na <- length(value) == 1L && is.na(value)
-    valid_library <- rlang::is_string(value) && value %in% TDA_libraries
-    if (! valid_na && ! valid_library) {
-      cli::format_inline(paste0(
-        "must be one of {.val {c(TDA_libraries, NA)}},",
-        " not {.val {value}}."
-      ))
-    }
-  },
-  default = NA_character_
-)
-
-agglomeration_methods <- c(
-  "ward.D",
-  "ward.D2",
-  "single",
-  "complete",
-  "average",
-  "mcquitty",
-  "median",
-  "centroid"
-)
-
-agglomeration_type <- new_property(
-  class = class_character,
-  validator = function(value) {
-    if (length(value) != 1L || ! (value %in% agglomeration_methods)) {
-      cli::format_inline(
-        "must be one of {.val {agglomeration_methods}}, not {.val {value}}."
-      )
-    }
-  },
-  default = "complete"
-)
-
 # additional parameter properties
 
+# FIXME: Make this character-valued, per best practices.
+# (Need then to decide on a name; `direction`? `regions`?)
 sublevel_type <- new_property(
   class = class_logical,
   validator = function(value) {
@@ -204,17 +194,4 @@ sublevel_type <- new_property(
     }
   },
   default = TRUE
-)
-
-pairing_type <- new_property(
-  class = class_character,
-  validator = function(value) {
-    pairings <- c("single_pass", "multi_pass")
-    if (! rlang::is_string(value) || ! value %in% pairings) {
-      cli::format_inline(
-        "must be one of {.val {pairings}}, not {.val {value}}."
-      )
-    }
-  },
-  default = "single_pass"
 )

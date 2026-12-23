@@ -20,23 +20,27 @@ expect_equal(coords_default@max_dimension, 1)
 expect_equal(coords_default@filtration, "alpha")
 expect_true(is.na(coords_default@max_value))
 expect_equal(coords_default@distance_metric, "euclidean")
-expect_true(is.na(coords_default@library))
+expect_equal(coords_default@engine_args, list())
 
 # default values for distances
 expect_equal(dist_default@engine, "ripserr")
 expect_equal(dist_default@max_dimension, 1)
 expect_equal(dist_default@filtration, "vietoris_rips")
 expect_true(is.na(dist_default@max_value))
-expect_true(is.na(dist_default@library))
-expect_equal(dist_default@agglomeration, "complete")
+expect_equal(dist_default@engine_args, list())
 
 # default values for grid
 expect_equal(grid_default@engine, "ripserr")
 expect_equal(grid_default@max_dimension, 1)
 expect_equal(grid_default@filtration, "cubical")
 expect_true(is.na(grid_default@max_value))
-expect_true(is.na(grid_default@library))
 expect_equal(grid_default@sublevel, TRUE)
+expect_equal(grid_default@engine_args, list())
+
+graph_default <- PersistenceWeightedGraph()
+expect_inherits(graph_default, "phreng::PersistenceWeightedGraph")
+expect_inherits(graph_default, "phreng::Persistence")
+expect_equal(graph_default@engine_args, list())
 
 # -- argument value preservation & rejection -----------------------------------
 
@@ -62,8 +66,6 @@ expect_equal(dist_spec@filtration, "vietoris_rips")
 expect_equal(dist_spec@engine, "ripserr")
 expect_equal(dist_spec@max_dimension, 1)
 expect_equal(dist_spec@max_value, 2)
-expect_equal(dist_spec@agglomeration, "complete")
-
 grid_spec <- PersistenceGrid(
   filtration = "cubical",
   engine = "ripserr",
@@ -88,19 +90,42 @@ expect_error(PersistenceGrid(max_dimension = NA_real_), "non-negative integer")
 expect_error(PersistenceDistances(max_dimension = Inf), "non-negative integer")
 expect_error(PersistenceDistances(max_dimension = 1.5), "non-negative integer")
 
-# `library`
+# `engine_args`
+engine_args <- list(library = "GUDHI", printProgress = FALSE)
 expect_equal(
-  PersistenceCoordinates(engine = "TDA", library = "GUDHI")@library,
-  "GUDHI"
+  PersistenceCoordinates(engine_args = engine_args)@engine_args,
+  engine_args
 )
 expect_equal(
-  PersistenceDistances(engine = "TDA", library = "PHAT")@library,
-  "PHAT"
+  PersistenceDistances(engine_args = engine_args)@engine_args,
+  engine_args
 )
 expect_equal(
-  PersistenceDistances(engine = "TDA", library = "Dionysus")@library,
-  "Dionysus"
+  PersistenceGrid(engine_args = engine_args)@engine_args,
+  engine_args
 )
+expect_equal(
+  PersistenceWeightedGraph(engine_args = engine_args)@engine_args,
+  engine_args
+)
+
+expect_error(PersistenceCoordinates(engine_args = 1), "<list>")
+expect_error(PersistenceCoordinates(engine_args = list(1)), "names")
+expect_error(
+  PersistenceCoordinates(engine_args = list(a = 1, a = 2)),
+  "names"
+)
+expect_error(
+  PersistenceDistances(engine_args = setNames(list(1), "")),
+  "names"
+)
+
+expect_error(PersistenceDistances(library = "GUDHI"), "argument")
+expect_error(PersistenceCoordinates(library = "GUDHI"), "argument")
+expect_error(PersistenceGrid(library = "GUDHI"), "argument")
+expect_error(PersistenceWeightedGraph(pairing = "single_pass"), "argument")
+expect_error(PersistenceDistances(agglomeration = "single"), "argument")
+expect_error(PersistenceCoordinates(agglomeration = "single"), "argument")
 
 # `engine`
 expect_equal(PersistenceCoordinates(engine = "TDA")@engine, "TDA")
@@ -118,24 +143,17 @@ expect_equal(
 
 # -- validator errors ----------------------------------------------------------
 
-expect_error(PersistenceCoordinates(engine = "bad_engine"), "TDA")
-expect_error(PersistenceCoordinates(library = "bad_engine"), "GUDHI")
+expect_error(PersistenceCoordinates(engine = "phraud"), "TDA")
 expect_error(
   PersistenceCoordinates(filtration = "phake"),
   "vietoris_rips"
 )
-expect_error(
-  PersistenceCoordinates(engine = "ripserr", library = "GUDHI"),
-  "TDA"
-)
 expect_error(PersistenceDistances(engine = c("TDA", "ripserr")), "TDA")
-expect_error(PersistenceDistances(library = c("GUDHI", "PHAT")), "GUDHI")
 expect_error(
   PersistenceDistances(filtration = c("vietoris_rips", "vietoris_rips")),
   "must be one of"
 )
 expect_error(PersistenceGrid(filtration = "phake"), "cubical")
-expect_error(PersistenceGrid(engine = "ripserr", library = "GUDHI"), "TDA")
 expect_error(
   PersistenceGrid(filtration = c("cubical", "cubical")),
   "must be one of"
