@@ -33,8 +33,8 @@ VignetteBuilder: knitr
 Collate: 
     'aaa.R'
     'properties.R'
-    'Persistence_classes.R'
+    'Persistence-classes.R'
     'couplings.R'
     'registry.R'
-    'compute_persistence.R'
+    'compute-persistence.R'
 Config/roxygen2/version: 8.1.0

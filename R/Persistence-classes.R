@@ -56,6 +56,8 @@
 #'
 #' @return A `Persistence` object.
 #'
+#' @example inst/examples/ex-persistence-classes.R
+#'
 #' @rdname Persistence_classes
 Persistence <- new_class(
   "Persistence",

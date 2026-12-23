@@ -12,6 +12,17 @@ expect_error(compute_persistence(grid_spec, 1:5), "method")
 
 coords <- matrix(c(0, 0, 1, 0, 0, 1, 1, 1), ncol = 2, byrow = TRUE)
 
+# coordinates / hierarchical_cluster / hclust
+spec_h <- PersistenceCoordinates(
+  filtration = "hierarchical_cluster",
+  engine_args = list(method = "single")
+)
+out_h <- compute_persistence(spec_h, coords)
+expect_identical(
+  attr(out_h, "phreng_call")[[2L]][[1L]],
+  quote(stats::dist)
+)
+
 if (requireNamespace("ripserr", quietly = TRUE)) {
   # coordinates / VR / ripserr
   spec_c <- PersistenceCoordinates(
@@ -23,6 +34,10 @@ if (requireNamespace("ripserr", quietly = TRUE)) {
   out_c <- compute_persistence(spec_c, coords)
   expect_inherits(out_c, "persistence")
   expect_true(is.call(attr(out_c, "phreng_call")))
+  expect_identical(
+    attr(out_c, "phreng_call")[[2L]][[1L]],
+    quote(stats::dist)
+  )
 
   # distances / VR / ripserr
   spec_d <- PersistenceDistances(
@@ -61,6 +76,10 @@ if (requireNamespace("TDA", quietly = TRUE)) {
   expect_equal(attr(out_args, "phreng_call")$library, "GUDHI")
   expect_equal(attr(out_args, "phreng_call")$printProgress, FALSE)
   expect_equal(attr(out_args, "phreng_call")$maxdimension, 1)
+  expect_identical(
+    attr(out_args, "phreng_call")[[2L]][[1L]],
+    quote(stats::dist)
+  )
 
   spec_collide <- PersistenceCoordinates(
     filtration = "vietoris_rips",

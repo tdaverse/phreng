@@ -79,7 +79,7 @@ register_coupling(
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
     dist_data_expr <- rlang::call2(
-      stats::dist,
+      quote(stats::dist),
       data_expr,
       method = object@distance_metric
     )
@@ -98,7 +98,7 @@ register_coupling(
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
     dist_data_expr <- rlang::call2(
-      stats::dist,
+      quote(stats::dist),
       data_expr,
       method = object@distance_metric
     )
@@ -123,7 +123,7 @@ register_coupling(
   },
   make_call = function(object, data, data_expr = quote(data)) {
     dist_data_expr <- rlang::call2(
-      stats::dist,
+      quote(stats::dist),
       data_expr,
       method = object@distance_metric
     )

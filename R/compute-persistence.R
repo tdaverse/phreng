@@ -46,6 +46,8 @@
 #'
 #' @return A [`persistence`][phutil::persistence] object.
 #'
+#' @example inst/examples/ex-compute-persistence.R
+#'
 #' @export
 compute_persistence <- new_generic(
   "compute_persistence",

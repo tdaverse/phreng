@@ -21,6 +21,8 @@
 #'   a data frame with one row per coupling and columns `category`,
 #'   `data_class`, `filtration`, `engine`, and `recommended`.
 #'
+#' @example inst/examples/ex-couplings.R
+#'
 #' @export
 couplings <- function(
     category = NULL,
