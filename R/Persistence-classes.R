@@ -49,8 +49,8 @@
 #'   persistent homology. Pass `NULL` to derive the default from `filtration`.
 #' @param distance_metric Character; (quasipseudo)metric used to compute
 #'   pairwise distances from coordinate matrices. Passed to [stats::dist()].
-#' @param sublevel Logical; whether to compute persistent homology of a sublevel
-#'   (default) or superlevel filtration.
+#' @param level_set Character; whether to compute persistent homology of a
+#'   sublevel (default) or superlevel set filtration.
 #' @param engine_args Named list of additional arguments passed verbatim to the
 #'   engine.
 #'
@@ -179,14 +179,14 @@ PersistenceGrid <- new_class(
   properties = list(
     filtration = filtration_type_grid,
     engine = engine_type,
-    sublevel = sublevel_type
+    level_set = level_set_type
   ),
   constructor = function(
     engine = NULL,
     max_dimension = 1,
     max_value = NA_real_,
     filtration = "cubical",
-    sublevel = TRUE,
+    level_set = "sublevel",
     engine_args = list()
   ) {
     if (is.null(engine)) {
@@ -200,7 +200,7 @@ PersistenceGrid <- new_class(
       ),
       filtration = filtration,
       engine = engine,
-      sublevel = sublevel
+      level_set = level_set
     )
   },
   validator = function(self) {
@@ -218,14 +218,14 @@ PersistenceWeightedGraph <- new_class(
   properties = list(
     filtration = filtration_type_weighted_graph,
     engine = engine_type,
-    sublevel = sublevel_type
+    level_set = level_set_type
   ),
   constructor = function(
     engine = NULL,
     max_dimension = 1,
     max_value = NA_real_,
     filtration = "lower_star",
-    sublevel = TRUE,
+    level_set = "sublevel",
     engine_args = list()
   ) {
     if (is.null(engine)) {
@@ -239,7 +239,7 @@ PersistenceWeightedGraph <- new_class(
       ),
       filtration = filtration,
       engine = engine,
-      sublevel = sublevel
+      level_set = level_set
     )
   }
 )

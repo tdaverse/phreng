@@ -30,7 +30,7 @@ spec
 try(spec@filtration <- "alpha")
 
 # partial specification
-PersistenceGrid(sublevel = FALSE, max_value = 300)
+PersistenceGrid(level_set = "superlevel", max_value = 300)
 PersistenceDistances(
   filtration = "hierarchical_cluster",
   engine_args = list(method = "single")

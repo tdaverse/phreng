@@ -32,7 +32,7 @@ PersistenceGrid(
   max_dimension = 1,
   max_value = NA_real_,
   filtration = "cubical",
-  sublevel = TRUE,
+  level_set = "sublevel",
   engine_args = list()
 )
 
@@ -41,7 +41,7 @@ PersistenceWeightedGraph(
   max_dimension = 1,
   max_value = NA_real_,
   filtration = "lower_star",
-  sublevel = TRUE,
+  level_set = "sublevel",
   engine_args = list()
 )
 }
@@ -64,8 +64,8 @@ set, whose persistent homology to compute.}
 \item{distance_metric}{Character; (quasipseudo)metric used to compute
 pairwise distances from coordinate matrices. Passed to \code{\link[stats:dist]{stats::dist()}}.}
 
-\item{sublevel}{Logical; whether to compute persistent homology of a sublevel
-(default) or superlevel filtration.}
+\item{level_set}{Character; whether to compute persistent homology of a
+sublevel (default) or superlevel set filtration.}
 }
 \value{
 A \code{Persistence} object.
@@ -142,7 +142,7 @@ spec
 try(spec@filtration <- "alpha")
 
 # partial specification
-PersistenceGrid(sublevel = FALSE, max_value = 300)
+PersistenceGrid(level_set = "superlevel", max_value = 300)
 PersistenceDistances(
   filtration = "hierarchical_cluster",
   engine_args = list(method = "single")

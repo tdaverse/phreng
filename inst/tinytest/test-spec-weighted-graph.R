@@ -2,7 +2,7 @@
 
 # -- filtration constraints ----------------------------------------------------
 
-expect_error(PersistenceWeightedGraph(sublevel = NA), "sublevel")
+expect_error(PersistenceWeightedGraph(level_set = NA), "level_set")
 
 # -- successful specification & computation ------------------------------------
 

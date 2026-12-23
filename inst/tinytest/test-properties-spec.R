@@ -34,7 +34,7 @@ expect_equal(grid_default@engine, "ripserr")
 expect_equal(grid_default@max_dimension, 1)
 expect_equal(grid_default@filtration, "cubical")
 expect_true(is.na(grid_default@max_value))
-expect_equal(grid_default@sublevel, TRUE)
+expect_equal(grid_default@level_set, "sublevel")
 expect_equal(grid_default@engine_args, list())
 
 graph_default <- PersistenceWeightedGraph()
@@ -71,13 +71,13 @@ grid_spec <- PersistenceGrid(
   engine = "ripserr",
   max_dimension = 1,
   max_value = 2,
-  sublevel = TRUE
+  level_set = "sublevel"
 )
 expect_equal(grid_spec@filtration, "cubical")
 expect_equal(grid_spec@engine, "ripserr")
 expect_equal(grid_spec@max_dimension, 1)
 expect_equal(grid_spec@max_value, 2)
-expect_equal(grid_spec@sublevel, TRUE)
+expect_equal(grid_spec@level_set, "sublevel")
 
 # acceptable `max_value` / `max_dimension` values
 expect_equal(PersistenceGrid(max_value = 10)@max_value, 10)
@@ -158,10 +158,13 @@ expect_error(
   PersistenceGrid(filtration = c("cubical", "cubical")),
   "must be one of"
 )
-expect_error(PersistenceGrid(sublevel = c(TRUE, FALSE)), "sublevel")
-expect_error(PersistenceGrid(sublevel = NA), "TRUE.*FALSE")
-expect_error(PersistenceGrid(sublevel = "TRUE"), "sublevel")
-expect_error(PersistenceGrid(sublevel = 1), "sublevel")
+expect_error(
+  PersistenceGrid(level_set = c("sublevel", "superlevel")),
+  "level_set"
+)
+expect_error(PersistenceGrid(level_set = NA), "level_set")
+expect_error(PersistenceGrid(level_set = TRUE), "level_set")
+expect_error(PersistenceGrid(level_set = 1), "level_set")
 
 # -- `default_engine()` --------------------------------------------------------
 

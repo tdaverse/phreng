@@ -42,6 +42,11 @@ weighted_graph_filtrations <- c(
   "lower_star"
 )
 
+level_sets <- c(
+  "sublevel",
+  "superlevel"
+)
+
 filtration_type_distances <- new_property(
   class = class_character,
   validator = function(value) {
@@ -184,14 +189,14 @@ distance_metric_type <- new_property(
 
 # additional parameter properties
 
-# FIXME: Make this character-valued, per best practices.
-# (Need then to decide on a name; `direction`? `regions`?)
-sublevel_type <- new_property(
-  class = class_logical,
+level_set_type <- new_property(
+  class = class_character,
   validator = function(value) {
-    if (! rlang::is_bool(value)) {
-      cli::format_inline("must be either {.code TRUE} or {.code FALSE}.")
+    if (! rlang::is_string(value) || ! value %in% level_sets) {
+      cli::format_inline(
+        "must be one of {.val {level_sets}}, not {.val {value}}."
+      )
     }
   },
-  default = TRUE
+  default = "sublevel"
 )

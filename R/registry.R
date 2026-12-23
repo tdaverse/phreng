@@ -168,12 +168,11 @@ register_coupling(
   recommended = TRUE,
   make_call = function(object, data, data_expr = quote(data)) {
     threshold <- if_na_then(object@max_value, max(dist(data)))
-    sublevel <- object@sublevel
     rlang::call2(
       quote(ripserr::cubical),
       data_expr,
       threshold = threshold,
-      sublevel = sublevel
+      sublevel = identical(object@level_set, "sublevel")
     )
   }
 )
@@ -188,7 +187,7 @@ register_coupling(
     rlang::call2(
       quote(TDA::gridDiag),
       FUNvalues = data_expr,
-      sublevel = object@sublevel,
+      sublevel = identical(object@level_set, "sublevel"),
       maxdimension = object@max_dimension
     )
   }
@@ -207,7 +206,7 @@ register_coupling(
       quote(rgph::reeb_graph_persistence),
       data_expr,
       scale = "value",
-      sublevel = object@sublevel
+      sublevel = identical(object@level_set, "sublevel")
     )
   }
 )
@@ -223,7 +222,7 @@ register_coupling(
       quote(rgph::reeb_graph_persistence),
       data_expr,
       scale = "value",
-      sublevel = object@sublevel
+      sublevel = identical(object@level_set, "sublevel")
     )
   }
 )
@@ -239,7 +238,7 @@ register_coupling(
       quote(rgph::reeb_graph_persistence),
       data_expr,
       scale = "value",
-      sublevel = object@sublevel
+      sublevel = identical(object@level_set, "sublevel")
     )
   }
 )

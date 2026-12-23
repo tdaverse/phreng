@@ -56,7 +56,7 @@ if (requireNamespace("ripserr", quietly = TRUE)) {
     engine = "ripserr",
     max_dimension = 1,
     max_value = 300,
-    sublevel = TRUE
+    level_set = "sublevel"
   )
   out_g <- compute_persistence(spec_g, volcano)
   expect_inherits(out_g, "persistence")
