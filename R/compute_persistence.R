@@ -176,6 +176,20 @@ method(
   )
 }
 
+# REVIEW: Shortcut past registry by converting to known class in method.
+method(
+  compute_persistence,
+  list(PersistenceCoordinates, class_data.frame)
+) <- function(object, data, ...) {
+  dispatch_coupling(
+    object,
+    as.matrix(data),
+    class_matrix,
+    ...,
+    call = rlang::caller_env(2)
+  )
+}
+
 method(
   compute_persistence,
   list(PersistenceGrid, class_array)

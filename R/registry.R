@@ -8,6 +8,7 @@ if_na_then <- function(x, y) {
 class_dist <- new_S3_class("dist")
 class_array <- new_S3_class("array")
 class_matrix <- new_S3_class("matrix")
+class_data.frame <- new_S3_class("data.frame")
 class_igraph <- new_S3_class("igraph")
 class_network <- new_S3_class("network")
 class_reeb_graph <- new_S3_class("reeb_graph")
