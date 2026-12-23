@@ -1,6 +1,6 @@
 Package: phreng
 Title: A Common API for Persistent Homology Calculations
-Version: 0.0.0.9001
+Version: 1.0.0
 Authors@R: c(
     person("Jason Cory", "Brunson", email = "cornelioid@gmail.com", role = c("aut", "cre"), comment= c(ORCID = "0000-0003-3126-9494")),
     person("Robert", "Ryan", role = "aut"),
@@ -22,11 +22,13 @@ Imports:
     phutil
 Suggests:
     TDA,
-    ripserr (>= 1.0.0),
+    ripserr (>= 2.0.0),
     rgph,
+    tinytest,
     knitr,
-    rmarkdown,
-    tinytest
+    rmarkdown
+Remotes:
+    tdaverse/ripserr
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 VignetteBuilder: knitr

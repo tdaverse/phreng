@@ -172,7 +172,7 @@ register_coupling(
       quote(ripserr::cubical),
       data_expr,
       threshold = threshold,
-      sublevel = identical(object@level_set, "sublevel")
+      level_set = object@level_set
     )
   }
 )
