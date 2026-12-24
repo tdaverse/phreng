@@ -60,7 +60,33 @@ if (requireNamespace("ripserr", quietly = TRUE)) {
   )
   out_g <- compute_persistence(spec_g, volcano)
   expect_inherits(out_g, "persistence")
-  expect_true(is.call(attr(out_g, "phreng_call")))
+  call_g <- attr(out_g, "phreng_call")
+  expect_true(is.call(call_g))
+  if (utils::packageVersion("ripserr") >= "2.0.0") {
+    expect_equal(call_g$level_set, "sublevel")
+    expect_false("sublevel" %in% names(call_g))
+  } else {
+    expect_false(any(c("level_set", "sublevel") %in% names(call_g)))
+  }
+
+  # grid / cubical / ripserr, superlevel
+  spec_gs <- PersistenceGrid(
+    filtration = "cubical",
+    engine = "ripserr",
+    max_dimension = 1,
+    max_value = 300,
+    level_set = "superlevel"
+  )
+  if (utils::packageVersion("ripserr") >= "2.0.0") {
+    out_gs <- compute_persistence(spec_gs, volcano)
+    expect_inherits(out_gs, "persistence")
+    expect_equal(attr(out_gs, "phreng_call")$level_set, "superlevel")
+  } else {
+    expect_error(
+      compute_persistence(spec_gs, volcano),
+      class = "phreng_error_ripserr_version"
+    )
+  }
 }
 
 # -- engine arguments ----------------------------------------------------------
