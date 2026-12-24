@@ -166,13 +166,33 @@ register_coupling(
   filtration = "cubical",
   engine = "ripserr",
   recommended = TRUE,
+  validate = function(object, data) {
+    if (identical(object@level_set, "superlevel") &&
+        utils::packageVersion("ripserr") < "2.0.0") {
+      cli::cli_abort(
+        c(
+          "Superlevel cubical filtrations require {.pkg ripserr} (>= 2.0.0).",
+          "i" = paste0(
+            "Install a newer version of {.pkg ripserr}, or use the",
+            " {.val triangulation} filtration with the {.pkg TDA} engine."
+          )
+        ),
+        class = "phreng_error_ripserr_version"
+      )
+    }
+  },
   make_call = function(object, data, data_expr = quote(data)) {
     threshold <- if_na_then(object@max_value, max(dist(data)))
+    level_arg <- if (utils::packageVersion("ripserr") >= "2.0.0") {
+      list(level_set = object@level_set)
+    } else {
+      list()
+    }
     rlang::call2(
       quote(ripserr::cubical),
       data_expr,
       threshold = threshold,
-      level_set = object@level_set
+      !!! level_arg
     )
   }
 )
